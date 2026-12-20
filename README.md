@@ -14,13 +14,26 @@ packaged with **Docker** and **Kubernetes**.
 
 ## Screenshots
 
-| Dashboard | Sales | Inventory |
-| --- | --- | --- |
-| ![Dashboard](docs/screenshots/dashboard.png) | ![Sales](docs/screenshots/sales.png) | ![Inventory](docs/screenshots/inventory.png) |
+### Dashboard
+![Dashboard](docs/screenshots/dashboard.png)
 
-| Purchasing | Finance | People | Documents |
-| --- | --- | --- | --- |
-| ![Purchasing](docs/screenshots/purchasing.png) | ![Finance](docs/screenshots/finance.png) | ![People](docs/screenshots/people.png) | ![Documents](docs/screenshots/documents.png) |
+### Sales
+![Sales](docs/screenshots/sales.png)
+
+### Inventory
+![Inventory](docs/screenshots/inventory.png)
+
+### Purchasing
+![Purchasing](docs/screenshots/purchasing.png)
+
+### Finance
+![Finance](docs/screenshots/finance.png)
+
+### People
+![People](docs/screenshots/people.png)
+
+### Documents
+![Documents](docs/screenshots/documents.png)
 
 ## The suite at a glance
 
