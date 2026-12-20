@@ -1,0 +1,32 @@
+{{define "content"}}
+<section class="card">
+  <div class="card-head">
+    <h2>Upload a document</h2>
+    <span class="muted small">Max 10 MB per file</span>
+  </div>
+  <form class="upload" hx-post="/documents" hx-encoding="multipart/form-data"
+        hx-target="#attachments-table" hx-swap="outerHTML">
+    <input class="input" type="file" name="file" id="file" required>
+    <button class="btn primary" type="submit">Upload</button>
+  </form>
+  <p class="muted small upload-note">
+    File bytes are stored in {{.BlobBackend}}; metadata and links live in PostgreSQL.
+  </p>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Documents</h2>
+    <span class="muted small">{{len .Attachments}} file(s)</span>
+  </div>
+  {{template "attachments_table" .}}
+</section>
+
+<script>
+  const fileInput = document.getElementById('file');
+  const toastHost = document.getElementById('toast');
+  new MutationObserver(() => {
+    if (toastHost.querySelector('.toast.ok')) fileInput.value = '';
+  }).observe(toastHost, { childList: true });
+</script>
+{{end}}

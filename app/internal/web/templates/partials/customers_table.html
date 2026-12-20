@@ -1,0 +1,23 @@
+{{define "customers_table"}}
+<div id="customers-table">
+  {{if .Customers}}
+  <table class="table">
+    <thead>
+      <tr><th>Code</th><th>Name</th><th>Email</th><th>City</th></tr>
+    </thead>
+    <tbody>
+      {{range .Customers}}
+      <tr>
+        <td class="mono">{{.Code}}</td>
+        <td class="strong">{{.Name}}</td>
+        <td class="muted">{{.Email}}</td>
+        <td>{{.City}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="empty">No customers match your search.</p>
+  {{end}}
+</div>
+{{end}}

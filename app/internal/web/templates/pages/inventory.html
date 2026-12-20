@@ -1,0 +1,44 @@
+{{define "content"}}
+<section class="card">
+  <div class="card-head">
+    <h2>Stock on hand</h2>
+    <div class="row">
+      <input class="input" type="search" name="q" placeholder="Search items or SKU…"
+             hx-get="/inventory/items" hx-trigger="input changed delay:300ms"
+             hx-target="#items-table" hx-swap="outerHTML">
+    </div>
+  </div>
+  {{template "items_table" .}}
+</section>
+
+<section class="grid-2">
+  <article class="card">
+    <div class="card-head"><h2>Recent stock movements</h2></div>
+    <table class="table">
+      <thead>
+        <tr><th>Item</th><th>Delta</th><th>Reason</th><th>When</th></tr>
+      </thead>
+      <tbody>
+        {{range .Movements}}
+        <tr>
+          <td class="mono">{{.SKU}}</td>
+          <td class="{{if lt .Delta 0}}neg{{else}}pos{{end}} num">{{delta .Delta}}</td>
+          <td>{{.Reason}}</td>
+          <td class="muted">{{date .At}}</td>
+        </tr>
+        {{else}}
+        <tr><td colspan="4" class="empty">No movements recorded.</td></tr>
+        {{end}}
+      </tbody>
+    </table>
+  </article>
+
+  <article class="card note">
+    <h2>How stock is tracked</h2>
+    <p>Every change writes an immutable <code>stock_movements</code> row and updates
+      the item's <code>on_hand</code> balance in the same transaction. The ledger is the
+      source of truth for audits and cycle counts.</p>
+    <p class="muted">Try the +10 / −1 buttons above to see htmx update the table in place.</p>
+  </article>
+</section>
+{{end}}

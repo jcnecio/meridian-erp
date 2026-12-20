@@ -1,0 +1,70 @@
+{{define "content"}}
+<section class="stats">
+  <article class="stat">
+    <p class="stat-label">Revenue collected</p>
+    <p class="stat-value">{{money .Dashboard.RevenueCents}}</p>
+    <p class="stat-note">From paid invoices</p>
+  </article>
+  <article class="stat">
+    <p class="stat-label">Open orders</p>
+    <p class="stat-value">{{.Dashboard.OpenOrders}}</p>
+    <p class="stat-note">Draft and confirmed</p>
+  </article>
+  <article class="stat">
+    <p class="stat-label">Outstanding receivables</p>
+    <p class="stat-value">{{money .Dashboard.OutstandingCents}}</p>
+    <p class="stat-note">Open and overdue invoices</p>
+  </article>
+  <article class="stat {{if gt .Dashboard.LowStockItems 0}}warn{{end}}">
+    <p class="stat-label">Low stock items</p>
+    <p class="stat-value">{{.Dashboard.LowStockItems}}</p>
+    <p class="stat-note">At or below reorder point</p>
+  </article>
+</section>
+
+<section class="grid-2">
+  <article class="card">
+    <div class="card-head">
+      <h2>Recent sales orders</h2>
+      <a class="link" href="/sales">View all</a>
+    </div>
+    <table class="table">
+      <thead>
+        <tr><th>Order</th><th>Customer</th><th>Status</th><th class="num">Total</th></tr>
+      </thead>
+      <tbody>
+        {{range .Dashboard.RecentOrders}}
+        <tr>
+          <td class="mono">{{.Number}}</td>
+          <td class="strong">{{.Customer}}</td>
+          <td><span class="badge {{status .Status}}">{{.Status}}</span></td>
+          <td class="num">{{money .TotalCents}}</td>
+        </tr>
+        {{else}}
+        <tr><td colspan="4" class="empty">No orders yet.</td></tr>
+        {{end}}
+      </tbody>
+    </table>
+  </article>
+
+  <article class="card">
+    <div class="card-head">
+      <h2>Low stock</h2>
+      <a class="link" href="/inventory">Restock</a>
+    </div>
+    <ul class="list">
+      {{range .Dashboard.LowStock}}
+      <li>
+        <div>
+          <p class="strong">{{.Name}}</p>
+          <p class="muted mono">{{.SKU}}</p>
+        </div>
+        <span class="badge danger">{{.OnHand}} left</span>
+      </li>
+      {{else}}
+      <li class="empty">Everything is above its reorder point.</li>
+      {{end}}
+    </ul>
+  </article>
+</section>
+{{end}}

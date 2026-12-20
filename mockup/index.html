@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian ERP — clickable mockup</title>
+<style>
+:root{
+  --bg:#f1f5f9;--panel:#fff;--ink:#0f172a;--soft:#334155;--muted:#64748b;--line:#e2e8f0;
+  --sidebar:#0f172a;--side-soft:#94a3b8;--accent:#4f46e5;--accent-soft:#eef2ff;
+  --ok:#047857;--ok-soft:#d1fae5;--warn:#b45309;--warn-soft:#fef3c7;
+  --danger:#b91c1c;--danger-soft:#fee2e2;--radius:14px;
+  --shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px -12px rgba(15,23,42,.18);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+svg.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:8px;padding:22px 16px;background:var(--sidebar);color:#e2e8f0}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 8px 22px}
+.brand-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#6366f1,#22d3ee);font-weight:800;font-size:18px;color:#fff}
+.brand-text{display:flex;flex-direction:column;font-weight:700;font-size:16px;line-height:1.15}
+.brand-text small{font-weight:500;font-size:11px;color:var(--side-soft);letter-spacing:.08em;text-transform:uppercase}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:#cbd5e1;font-weight:500;font-size:14px;transition:background .15s,color .15s;cursor:pointer}
+.nav a:hover{background:rgba(148,163,184,.12);color:#fff}
+.nav a.active{background:var(--accent);color:#fff;box-shadow:0 6px 16px -8px var(--accent)}
+.sidebar-foot{margin-top:auto;display:flex;align-items:center;gap:8px;padding:12px;border-radius:10px;background:rgba(148,163,184,.1);color:var(--side-soft);font-size:12px}
+.dot{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.18)}
+
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 32px 6px}
+.eyebrow{margin:0;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.topbar h1{margin:2px 0 0;font-size:26px;letter-spacing:-.02em}
+.topbar-actions{display:flex;align-items:center;gap:12px}
+.pill{padding:5px 11px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:600}
+.avatar{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#0f172a;color:#fff;font-size:13px;font-weight:700}
+.content{padding:18px 32px 40px;display:flex;flex-direction:column;gap:20px}
+.page{display:none;flex-direction:column;gap:20px;animation:fade .18s ease-out}
+.page.active{display:flex}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
+.stat.warn{border-top-color:var(--warn)}
+.stat.ok{border-top-color:var(--ok)}
+.stat-label{margin:0;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.stat-value{margin:6px 0 2px;font-size:28px;font-weight:700;letter-spacing:-.02em}
+.stat-note{margin:0;font-size:12px;color:var(--muted)}
+.trend{font-size:12px;font-weight:700;color:var(--ok)}
+.trend.down{color:var(--danger)}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:4px 0 0;overflow:visible}
+.card.note{padding:20px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 20px}
+.card-head h2{margin:0;font-size:16px;letter-spacing:-.01em}
+.card.note h2{margin:0;font-size:16px}
+.card.note p{margin:8px 0 0;color:var(--soft);font-size:14px}
+.card.note code{background:var(--bg);padding:1px 6px;border-radius:6px;font-size:12.5px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.link{color:var(--accent);font-size:13px;font-weight:600;cursor:pointer}
+.link:hover{text-decoration:underline}
+
+.table{width:100%;border-collapse:collapse;font-size:14px}
+.table th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 20px;border-bottom:1px solid var(--line);background:#f8fafc}
+.table td{padding:12px 20px;border-bottom:1px solid var(--line);vertical-align:middle}
+.table tbody tr:last-child td{border-bottom:0}
+.table tbody tr:hover{background:#f8fafc}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.right{text-align:right;white-space:nowrap}
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--soft)}
+.strong{font-weight:600}
+.muted{color:var(--muted)}
+.empty{padding:26px 20px;color:var(--muted);text-align:center}
+.pos{color:var(--ok);font-weight:600}
+.neg{color:var(--danger);font-weight:600}
+.hidden{display:none!important}
+
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;text-transform:capitalize}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.info{background:var(--accent-soft);color:var(--accent)}
+.badge.danger{background:var(--danger-soft);color:var(--danger)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.badge.muted{background:#e2e8f0;color:var(--soft)}
+
+.bar{height:6px;border-radius:999px;background:#e2e8f0;overflow:hidden;min-width:70px}
+.bar > i{display:block;height:100%;border-radius:999px;background:var(--accent)}
+.bar.low > i{background:var(--danger)}
+.bar.mid > i{background:var(--warn)}
+.bar.ok > i{background:var(--ok)}
+
+.bars{display:flex;align-items:flex-end;gap:14px;height:170px;padding:8px 20px 20px}
+.bars .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+.bars .col > i{width:100%;max-width:46px;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#818cf8,#4f46e5);transition:height .3s}
+.bars .col span{font-size:11px;color:var(--muted);font-weight:600}
+.bars .col b{font-size:11px;color:var(--soft);font-weight:700}
+
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.list p{margin:0}
+.list .muted{font-size:12px;margin-top:2px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s;white-space:nowrap}
+.btn:hover{border-color:#cbd5e1;background:#f8fafc}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 14px -8px var(--accent)}
+.btn.primary:hover{background:#4338ca}
+.btn.tiny{padding:4px 9px;font-size:12px;border-radius:7px}
+.btn.ghost{background:transparent}
+.input{padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:13.5px;min-width:190px}
+.input:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+
+dialog{border:0;border-radius:16px;padding:0;width:min(420px,92vw);box-shadow:0 30px 60px -20px rgba(15,23,42,.5)}
+dialog::backdrop{background:rgba(15,23,42,.45)}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line)}
+.dialog-head h3{margin:0;font-size:16px}
+.dialog-body{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.dialog-body label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--soft)}
+.dialog-body .input{width:100%;min-width:0}
+.dialog-foot{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px}
+.x{border:0;background:transparent;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;padding:4px}
+
+.toast-host{position:fixed;right:24px;bottom:24px;z-index:60;display:flex;flex-direction:column;gap:8px}
+.toast{padding:11px 16px;border-radius:10px;font-size:13.5px;font-weight:600;background:#065f46;color:#fff;box-shadow:0 16px 32px -16px rgba(15,23,42,.6);animation:toast-in .18s ease-out}
+.toast.danger{background:#991b1b}
+.toast.out{opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s}
+@keyframes toast-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.ticks{margin:10px 0 0;padding-left:18px;color:var(--soft);font-size:14px}
+.ticks li{margin:6px 0}
+.kpi-list{list-style:none;margin:0;padding:0 20px 16px}
+.kpi-list li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.kpi-list li:last-child{border:0}
+.kpi-list b{font-variant-numeric:tabular-nums}
+.dept{display:flex;flex-direction:column;gap:10px;padding:0 20px 20px}
+.dept .rowline{display:grid;grid-template-columns:110px 1fr 34px;align-items:center;gap:10px;font-size:13px}
+.dept .bar{min-width:0}
+.empty-state{padding:40px 20px;text-align:center;color:var(--muted)}
+
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:static;height:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:12px 14px;gap:4px}
+  .brand{padding:0 10px 0 0}
+  .brand-text small{display:none}
+  .nav{flex-direction:row}
+  .nav a{white-space:nowrap}
+  .sidebar-foot{display:none}
+  .topbar{padding:18px 18px 4px}
+  .content{padding:14px 18px 32px}
+  .table{font-size:13px}
+  .table th,.table td{padding:10px 12px}
+  .bars{padding:8px 12px 16px;gap:8px}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+  <symbol id="i-sales" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></symbol>
+  <symbol id="i-dollar" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></symbol>
+</svg>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">M</span>
+      <span class="brand-text">Meridian<small>ERP suite</small></span>
+    </div>
+    <nav class="nav">
+      <a data-page="dashboard" class="active"><svg class="icon"><use href="#i-grid"/></svg>Dashboard</a>
+      <a data-page="sales"><svg class="icon"><use href="#i-sales"/></svg>Sales</a>
+      <a data-page="inventory"><svg class="icon"><use href="#i-box"/></svg>Inventory</a>
+      <a data-page="purchasing"><svg class="icon"><use href="#i-cart"/></svg>Purchasing</a>
+      <a data-page="finance"><svg class="icon"><use href="#i-dollar"/></svg>Finance</a>
+      <a data-page="people"><svg class="icon"><use href="#i-users"/></svg>People</a>
+      <a data-page="reports"><svg class="icon"><use href="#i-chart"/></svg>Reports</a>
+    </nav>
+    <div class="sidebar-foot"><span class="dot"></span><span>Clickable mockup · no backend</span></div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Meridian ERP</p>
+        <h1 id="page-title">Dashboard</h1>
+      </div>
+      <div class="topbar-actions">
+        <span class="pill">Mockup</span>
+        <div class="avatar" title="Maya Chen">MC</div>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- ================= DASHBOARD ================= -->
+      <section class="page active" id="page-dashboard">
+        <div class="stats">
+          <article class="stat">
+            <p class="stat-label">Revenue collected</p>
+            <p class="stat-value">$320,480</p>
+            <p class="stat-note"><span class="trend">▲ 12.4%</span> vs last month</p>
+          </article>
+          <article class="stat">
+            <p class="stat-label">Open orders</p>
+            <p class="stat-value">14</p>
+            <p class="stat-note">Draft and confirmed</p>
+          </article>
+          <article class="stat">
+            <p class="stat-label">Outstanding receivables</p>
+            <p class="stat-value">$86,240</p>
+            <p class="stat-note"><span class="trend down">3 overdue</span> invoices</p>
+          </article>
+          <article class="stat warn">
+            <p class="stat-label">Low stock items</p>
+            <p class="stat-value">3</p>
+            <p class="stat-note">At or below reorder point</p>
+          </article>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-head"><h2>Revenue by month</h2><span class="muted" style="font-size:12px">Last 6 months</span></div>
+            <div class="bars">
+              <div class="col"><b>$41k</b><i style="height:34%"></i><span>Jul</span></div>
+              <div class="col"><b>$48k</b><i style="height:42%"></i><span>Aug</span></div>
+              <div class="col"><b>$44k</b><i style="height:38%"></i><span>Sep</span></div>
+              <div class="col"><b>$57k</b><i style="height:54%"></i><span>Oct</span></div>
+              <div class="col"><b>$62k</b><i style="height:62%"></i><span>Nov</span></div>
+              <div class="col"><b>$69k</b><i style="height:78%"></i><span>Dec</span></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><h2>Recent sales orders</h2><span class="link" data-goto="sales">View all</span></div>
+            <table class="table">
+              <thead><tr><th>Order</th><th>Customer</th><th>Status</th><th class="num">Total</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">SO-2454</td><td class="strong">Delta Logistics</td><td><span class="badge info">confirmed</span></td><td class="num">$712.00</td></tr>
+                <tr><td class="mono">SO-2452</td><td class="strong">Bluebird Foods</td><td><span class="badge muted">draft</span></td><td class="num">$489.00</td></tr>
+                <tr><td class="mono">SO-2451</td><td class="strong">Aurora Interiors</td><td><span class="badge info">confirmed</span></td><td class="num">$1,249.00</td></tr>
+                <tr><td class="mono">SO-2453</td><td class="strong">Cedar &amp; Pine Co.</td><td><span class="badge ok">fulfilled</span></td><td class="num">$3,205.00</td></tr>
+              </tbody>
+            </table>
+          </article>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-head"><h2>Low stock</h2><span class="link" data-goto="inventory">Restock</span></div>
+            <ul class="list">
+              <li><div><p class="strong">Ceramic Planter</p><p class="muted mono">SKU-104</p></div><span class="badge danger">5 left</span></li>
+              <li><div><p class="strong">Linen Chair</p><p class="muted mono">SKU-102</p></div><span class="badge danger">8 left</span></li>
+              <li><div><p class="strong">Rattan Basket</p><p class="muted mono">SKU-106</p></div><span class="badge danger">4 left</span></li>
+            </ul>
+          </article>
+          <article class="card">
+            <div class="card-head"><h2>Activity</h2></div>
+            <ul class="list">
+              <li><div><p class="strong">SO-2454 confirmed</p><p class="muted">Delta Logistics · 10 min ago</p></div><span class="badge info">sales</span></li>
+              <li><div><p class="strong">PO-331 received</p><p class="muted">Northwind Materials · 1 hr ago</p></div><span class="badge ok">stock</span></li>
+              <li><div><p class="strong">INV-8803 overdue</p><p class="muted">Delta Logistics · due 2 days ago</p></div><span class="badge danger">finance</span></li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================= SALES ================= -->
+      <section class="page" id="page-sales">
+        <article class="card">
+          <div class="card-head">
+            <h2>Customers</h2>
+            <div class="row">
+              <input class="input" type="search" placeholder="Search customers…" data-filter="customers">
+              <button class="btn primary" onclick="openCustomer()">New customer</button>
+            </div>
+          </div>
+          <table class="table" id="customers">
+            <thead><tr><th>Code</th><th>Name</th><th>Email</th><th>City</th><th class="num">Open balance</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">C-1001</td><td class="strong">Aurora Interiors</td><td class="muted">hello@aurora.example</td><td>Portland</td><td class="num">$1,249.00</td></tr>
+              <tr><td class="mono">C-1002</td><td class="strong">Bluebird Foods</td><td class="muted">ops@bluebird.example</td><td>Austin</td><td class="num">$489.00</td></tr>
+              <tr><td class="mono">C-1003</td><td class="strong">Cedar &amp; Pine Co.</td><td class="muted">sales@cedar.example</td><td>Denver</td><td class="num">$0.00</td></tr>
+              <tr><td class="mono">C-1004</td><td class="strong">Delta Logistics</td><td class="muted">procure@delta.example</td><td>Chicago</td><td class="num">$712.00</td></tr>
+              <tr><td class="mono">C-1005</td><td class="strong">Evergreen Studio</td><td class="muted">hi@evergreen.example</td><td>Seattle</td><td class="num">$2,150.00</td></tr>
+              <tr><td class="mono">C-1006</td><td class="strong">Foxglove Retail</td><td class="muted">buy@foxglove.example</td><td>Boston</td><td class="num">$0.00</td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="card">
+          <div class="card-head"><h2>Sales orders</h2><span class="muted" style="font-size:12px">4 open · 2 fulfilled</span></div>
+          <table class="table">
+            <thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Created</th><th class="num">Total</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">SO-2454</td><td class="strong">Delta Logistics</td><td><span class="badge info">confirmed</span></td><td class="muted">10 Dec</td><td class="num">$712.00</td></tr>
+              <tr><td class="mono">SO-2452</td><td class="strong">Bluebird Foods</td><td><span class="badge muted">draft</span></td><td class="muted">9 Dec</td><td class="num">$489.00</td></tr>
+              <tr><td class="mono">SO-2451</td><td class="strong">Aurora Interiors</td><td><span class="badge info">confirmed</span></td><td class="muted">8 Dec</td><td class="num">$1,249.00</td></tr>
+              <tr><td class="mono">SO-2450</td><td class="strong">Evergreen Studio</td><td><span class="badge info">confirmed</span></td><td class="muted">6 Dec</td><td class="num">$2,150.00</td></tr>
+              <tr><td class="mono">SO-2453</td><td class="strong">Cedar &amp; Pine Co.</td><td><span class="badge ok">fulfilled</span></td><td class="muted">4 Dec</td><td class="num">$3,205.00</td></tr>
+              <tr><td class="mono">SO-2449</td><td class="strong">Foxglove Retail</td><td><span class="badge ok">fulfilled</span></td><td class="muted">2 Dec</td><td class="num">$864.00</td></tr>
+            </tbody>
+          </table>
+        </article>
+      </section>
+
+      <!-- ================= INVENTORY ================= -->
+      <section class="page" id="page-inventory">
+        <div class="stats">
+          <article class="stat"><p class="stat-label">Active items</p><p class="stat-value">6</p><p class="stat-note">Across 3 categories</p></article>
+          <article class="stat ok"><p class="stat-label">Stock value</p><p class="stat-value">$42,310</p><p class="stat-note">At last cost</p></article>
+          <article class="stat warn"><p class="stat-label">Low stock</p><p class="stat-value">3</p><p class="stat-note">Reorder suggested</p></article>
+        </div>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Stock on hand</h2>
+            <input class="input" type="search" placeholder="Search items or SKU…" data-filter="items">
+          </div>
+          <table class="table" id="items">
+            <thead><tr><th>SKU</th><th>Item</th><th class="num">Price</th><th>Level</th><th class="num">On hand</th><th>Status</th><th class="right">Adjust</th></tr></thead>
+            <tbody>
+              <tr data-stock="42" data-reorder="15" data-sku="SKU-101">
+                <td class="mono">SKU-101</td><td class="strong">Oak Desk Lamp</td><td class="num">$89.00</td>
+                <td><div class="bar"><i style="width:100%"></i></div></td>
+                <td class="num onhand">42</td><td><span class="badge ok">In stock</span></td>
+                <td class="right"><button class="btn tiny" data-adjust="10">+10</button> <button class="btn tiny ghost" data-adjust="-1">−1</button></td>
+              </tr>
+              <tr data-stock="8" data-reorder="10" data-sku="SKU-102">
+                <td class="mono">SKU-102</td><td class="strong">Linen Chair</td><td class="num">$245.00</td>
+                <td><div class="bar low"><i style="width:26%"></i></div></td>
+                <td class="num onhand">8</td><td><span class="badge danger">Low</span></td>
+                <td class="right"><button class="btn tiny" data-adjust="10">+10</button> <button class="btn tiny ghost" data-adjust="-1">−1</button></td>
+              </tr>
+              <tr data-stock="64" data-reorder="20" data-sku="SKU-103">
+                <td class="mono">SKU-103</td><td class="strong">Walnut Shelf</td><td class="num">$159.00</td>
+                <td><div class="bar"><i style="width:100%"></i></div></td>
+                <td class="num onhand">64</td><td><span class="badge ok">In stock</span></td>
+                <td class="right"><button class="btn tiny" data-adjust="10">+10</button> <button class="btn tiny ghost" data-adjust="-1">−1</button></td>
+              </tr>
+              <tr data-stock="5" data-reorder="12" data-sku="SKU-104">
+                <td class="mono">SKU-104</td><td class="strong">Ceramic Planter</td><td class="num">$32.00</td>
+                <td><div class="bar low"><i style="width:12%"></i></div></td>
+                <td class="num onhand">5</td><td><span class="badge danger">Low</span></td>
+                <td class="right"><button class="btn tiny" data-adjust="10">+10</button> <button class="btn tiny ghost" data-adjust="-1">−1</button></td>
+              </tr>
+              <tr data-stock="120" data-reorder="30" data-sku="SKU-105">
+                <td class="mono">SKU-105</td><td class="strong">Cotton Throw</td><td class="num">$56.00</td>
+                <td><div class="bar"><i style="width:100%"></i></div></td>
+                <td class="num onhand">120</td><td><span class="badge ok">In stock</span></td>
+                <td class="right"><button class="btn tiny" data-adjust="10">+10</button> <button class="btn tiny ghost" data-adjust="-1">−1</button></td>
+              </tr>
+              <tr data-stock="4" data-reorder="10" data-sku="SKU-106">
+                <td class="mono">SKU-106</td><td class="strong">Rattan Basket</td><td class="num">$44.00</td>
+                <td><div class="bar low"><i style="width:8%"></i></div></td>
+                <td class="num onhand">4</td><td><span class="badge danger">Low</span></td>
+                <td class="right"><button class="btn tiny" data-adjust="10">+10</button> <button class="btn tiny ghost" data-adjust="-1">−1</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-head"><h2>Recent stock movements</h2></div>
+            <table class="table">
+              <thead><tr><th>Item</th><th>Delta</th><th>Reason</th><th>When</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">SKU-106</td><td class="pos num">+24</td><td>Purchase receipt</td><td class="muted">Today</td></tr>
+                <tr><td class="mono">SKU-104</td><td class="neg num">−6</td><td>Sales order SO-2453</td><td class="muted">Yesterday</td></tr>
+                <tr><td class="mono">SKU-102</td><td class="neg num">−3</td><td>Sales order SO-2451</td><td class="muted">2 days ago</td></tr>
+                <tr><td class="mono">SKU-101</td><td class="pos num">+20</td><td>Purchase receipt</td><td class="muted">4 days ago</td></tr>
+              </tbody>
+            </table>
+          </article>
+          <article class="card note">
+            <h2>Every change is a ledger entry</h2>
+            <p>Adjusting stock writes an immutable <code>stock_movements</code> row and updates
+              <code>on_hand</code> in the same transaction. The ledger is the audit trail.</p>
+            <p class="muted">Click +10 or −1 above — the level, badge and toast update live.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================= PURCHASING ================= -->
+      <section class="page" id="page-purchasing">
+        <div class="grid-3">
+          <article class="stat"><p class="stat-label">Open purchase orders</p><p class="stat-value">5</p><p class="stat-note">2 awaiting approval</p></article>
+          <article class="stat"><p class="stat-label">On order value</p><p class="stat-value">$18,640</p><p class="stat-note">Not yet received</p></article>
+          <article class="stat ok"><p class="stat-label">On-time delivery</p><p class="stat-value">94%</p><p class="stat-note">Rolling 90 days</p></article>
+        </div>
+
+        <article class="card">
+          <div class="card-head"><h2>Purchase orders</h2><span class="muted" style="font-size:12px">Requisition → approval → receipt → bill</span></div>
+          <table class="table">
+            <thead><tr><th>PO</th><th>Supplier</th><th>Status</th><th>Expected</th><th class="num">Amount</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">PO-332</td><td class="strong">Atlas Packaging</td><td><span class="badge muted">draft</span></td><td class="muted">18 Dec</td><td class="num">$3,120.00</td></tr>
+              <tr><td class="mono">PO-331</td><td class="strong">Northwind Materials</td><td><span class="badge ok">received</span></td><td class="muted">9 Dec</td><td class="num">$7,450.00</td></tr>
+              <tr><td class="mono">PO-330</td><td class="strong">Sunrise Components</td><td><span class="badge info">approved</span></td><td class="muted">15 Dec</td><td class="num">$2,890.00</td></tr>
+              <tr><td class="mono">PO-329</td><td class="strong">Atlas Packaging</td><td><span class="badge info">approved</span></td><td class="muted">12 Dec</td><td class="num">$1,180.00</td></tr>
+              <tr><td class="mono">PO-328</td><td class="strong">Northwind Materials</td><td><span class="badge warn">partial</span></td><td class="muted">8 Dec</td><td class="num">$4,000.00</td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="card">
+          <div class="card-head"><h2>Suppliers</h2></div>
+          <table class="table">
+            <thead><tr><th>Supplier</th><th>Email</th><th class="num">Open POs</th><th class="num">Spend YTD</th></tr></thead>
+            <tbody>
+              <tr><td class="strong">Northwind Materials</td><td class="muted">orders@northwind.example</td><td class="num">2</td><td class="num">$64,200.00</td></tr>
+              <tr><td class="strong">Sunrise Components</td><td class="muted">b2b@sunrise.example</td><td class="num">1</td><td class="num">$38,900.00</td></tr>
+              <tr><td class="strong">Atlas Packaging</td><td class="muted">hello@atlas.example</td><td class="num">2</td><td class="num">$12,450.00</td></tr>
+              <tr><td class="strong">Evergreen Timber</td><td class="muted">sales@evergreen-timber.example</td><td class="num">0</td><td class="num">$21,000.00</td></tr>
+            </tbody>
+          </table>
+        </article>
+      </section>
+
+      <!-- ================= FINANCE ================= -->
+      <section class="page" id="page-finance">
+        <div class="stats">
+          <article class="stat"><p class="stat-label">Revenue collected</p><p class="stat-value">$320,480</p><p class="stat-note">Fiscal year to date</p></article>
+          <article class="stat"><p class="stat-label">Outstanding</p><p class="stat-value">$86,240</p><p class="stat-note">Open + overdue</p></article>
+          <article class="stat warn"><p class="stat-label">Overdue</p><p class="stat-value">$8,940</p><p class="stat-note">3 invoices past due</p></article>
+          <article class="stat ok"><p class="stat-label">Gross margin</p><p class="stat-value">41.2%</p><p class="stat-note">Trailing 90 days</p></article>
+        </div>
+
+        <article class="card">
+          <div class="card-head"><h2>Invoices</h2><span class="muted" style="font-size:12px">Sorted by due date</span></div>
+          <table class="table">
+            <thead><tr><th>Invoice</th><th>Customer</th><th>Status</th><th>Due</th><th class="num">Amount</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">INV-8803</td><td class="strong">Delta Logistics</td><td><span class="badge danger">overdue</span></td><td class="muted">8 Dec</td><td class="num">$712.00</td></tr>
+              <tr><td class="mono">INV-8801</td><td class="strong">Cedar &amp; Pine Co.</td><td><span class="badge ok">paid</span></td><td class="muted">7 Dec</td><td class="num">$3,205.00</td></tr>
+              <tr><td class="mono">INV-8802</td><td class="strong">Aurora Interiors</td><td><span class="badge info">open</span></td><td class="muted">22 Dec</td><td class="num">$1,249.00</td></tr>
+              <tr><td class="mono">INV-8805</td><td class="strong">Evergreen Studio</td><td><span class="badge info">open</span></td><td class="muted">28 Dec</td><td class="num">$2,150.00</td></tr>
+              <tr><td class="mono">INV-8804</td><td class="strong">Bluebird Foods</td><td><span class="badge info">open</span></td><td class="muted">30 Dec</td><td class="num">$489.00</td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-head"><h2>Receivables aging</h2></div>
+            <ul class="kpi-list">
+              <li><span>Current</span><b>$74,180</b></li>
+              <li><span>1–30 days</span><b>$8,940</b></li>
+              <li><span>31–60 days</span><b>$2,400</b></li>
+              <li><span>60+ days</span><b>$720</b></li>
+            </ul>
+          </article>
+          <article class="card note">
+            <h2>Double-entry ready</h2>
+            <p>Invoices, payments and credit notes post to a journal with balanced debits
+              and credits. The ledger feeds trial balance, P&amp;L and balance sheet reports.</p>
+            <p class="muted">Accounts Payable mirrors this flow for supplier bills.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================= PEOPLE ================= -->
+      <section class="page" id="page-people">
+        <div class="stats">
+          <article class="stat"><p class="stat-label">Headcount</p><p class="stat-value">24</p><p class="stat-note">18 full-time · 6 contract</p></article>
+          <article class="stat"><p class="stat-label">Open roles</p><p class="stat-value">3</p><p class="stat-note">2 in Operations</p></article>
+          <article class="stat ok"><p class="stat-label">Avg tenure</p><p class="stat-value">2.8 yrs</p><p class="stat-note">Company-wide</p></article>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-head"><h2>Directory</h2></div>
+            <table class="table">
+              <thead><tr><th>Name</th><th>Department</th><th>Role</th></tr></thead>
+              <tbody>
+                <tr><td class="strong">Maya Chen</td><td>Finance</td><td class="muted">Controller</td></tr>
+                <tr><td class="strong">Jonas Weber</td><td>Operations</td><td class="muted">Warehouse Lead</td></tr>
+                <tr><td class="strong">Priya Nair</td><td>Sales</td><td class="muted">Account Executive</td></tr>
+                <tr><td class="strong">Sam Okafor</td><td>Purchasing</td><td class="muted">Buyer</td></tr>
+                <tr><td class="strong">Lena Rossi</td><td>Finance</td><td class="muted">AP Specialist</td></tr>
+                <tr><td class="strong">Theo Park</td><td>Operations</td><td class="muted">Fulfilment</td></tr>
+              </tbody>
+            </table>
+          </article>
+          <article class="card">
+            <div class="card-head"><h2>Headcount by department</h2></div>
+            <div class="dept" style="padding-top:10px">
+              <div class="rowline"><span>Operations</span><div class="bar"><i style="width:100%"></i></div><b>9</b></div>
+              <div class="rowline"><span>Sales</span><div class="bar"><i style="width:66%"></i></div><b>6</b></div>
+              <div class="rowline"><span>Finance</span><div class="bar"><i style="width:44%"></i></div><b>4</b></div>
+              <div class="rowline"><span>Purchasing</span><div class="bar"><i style="width:33%"></i></div><b>3</b></div>
+              <div class="rowline"><span>Admin</span><div class="bar"><i style="width:22%"></i></div><b>2</b></div>
+            </div>
+          </article>
+        </div>
+
+        <article class="card note">
+          <h2>People module scope</h2>
+          <p>Directory, org chart, leave requests, time tracking and payroll export.
+            Payroll runs hand off journal entries to Finance.</p>
+        </article>
+      </section>
+
+      <!-- ================= REPORTS ================= -->
+      <section class="page" id="page-reports">
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-head"><h2>Revenue vs target</h2><span class="badge ok">+12.4%</span></div>
+            <div class="bars">
+              <div class="col"><b>Jul</b><i style="height:30%"></i><span>41k</span></div>
+              <div class="col"><b>Aug</b><i style="height:38%"></i><span>48k</span></div>
+              <div class="col"><b>Sep</b><i style="height:34%"></i><span>44k</span></div>
+              <div class="col"><b>Oct</b><i style="height:50%"></i><span>57k</span></div>
+              <div class="col"><b>Nov</b><i style="height:58%"></i><span>62k</span></div>
+              <div class="col"><b>Dec</b><i style="height:72%"></i><span>69k</span></div>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-head"><h2>Top customers</h2></div>
+            <ul class="kpi-list" style="padding-top:6px">
+              <li><span class="strong">Evergreen Studio</span><b>$48,200</b></li>
+              <li><span class="strong">Cedar &amp; Pine Co.</span><b>$41,900</b></li>
+              <li><span class="strong">Delta Logistics</span><b>$33,640</b></li>
+              <li><span class="strong">Aurora Interiors</span><b>$27,310</b></li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="grid-3">
+          <article class="card"><div class="card-head"><h2>Inventory valuation</h2></div><ul class="kpi-list"><li><span>At cost</span><b>$42,310</b></li><li><span>At retail</span><b>$71,860</b></li><li><span>Turnover</span><b>5.2×</b></li></ul></article>
+          <article class="card"><div class="card-head"><h2>Sales funnel</h2></div><ul class="kpi-list"><li><span>Quotes sent</span><b>38</b></li><li><span>Won</span><b>21</b></li><li><span>Win rate</span><b>55%</b></li></ul></article>
+          <article class="card"><div class="card-head"><h2>Cash position</h2></div><ul class="kpi-list"><li><span>Bank</span><b>$128,400</b></li><li><span>Receivables</span><b>$86,240</b></li><li><span>Payables</span><b>−$18,640</b></li></ul></article>
+        </div>
+
+        <article class="card note">
+          <h2>Report builder</h2>
+          <p>Every module exposes saved views and exports. The production build adds
+            CSV/PDF export jobs and scheduled email delivery.</p>
+        </article>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- add customer modal -->
+<dialog id="customer-dialog">
+  <form method="dialog" id="customer-form">
+    <div class="dialog-head"><h3>New customer</h3><button class="x" type="button" onclick="closeCustomer()">×</button></div>
+    <div class="dialog-body">
+      <label>Name <input class="input" id="c-name" required></label>
+      <label>Email <input class="input" type="email" id="c-email"></label>
+      <label>City <input class="input" id="c-city"></label>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn" type="button" onclick="closeCustomer()">Cancel</button>
+      <button class="btn primary" type="submit">Add customer</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast-host" class="toast-host"></div>
+
+<script>
+  const titles = {dashboard:'Dashboard',sales:'Sales',inventory:'Inventory',purchasing:'Purchasing',finance:'Finance',people:'People',reports:'Reports'};
+
+  function go(page){
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
+    document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('active', a.dataset.page === page));
+    document.getElementById('page-title').textContent = titles[page] || 'Dashboard';
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click', () => go(a.dataset.page)));
+  document.querySelectorAll('[data-goto]').forEach(el => el.addEventListener('click', () => go(el.dataset.goto)));
+
+  function toast(msg, kind){
+    const host = document.getElementById('toast-host');
+    const el = document.createElement('div');
+    el.className = 'toast' + (kind === 'danger' ? ' danger' : '');
+    el.textContent = msg;
+    host.appendChild(el);
+    setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 250); }, 2800);
+  }
+
+  // table search
+  document.querySelectorAll('[data-filter]').forEach(input => {
+    input.addEventListener('input', () => {
+      const table = document.getElementById(input.dataset.filter);
+      const q = input.value.trim().toLowerCase();
+      let shown = 0;
+      table.querySelectorAll('tbody tr').forEach(tr => {
+        const match = tr.textContent.toLowerCase().includes(q);
+        tr.classList.toggle('hidden', !match);
+        if (match) shown++;
+      });
+      let empty = table.querySelector('.no-results');
+      if (!empty) {
+        empty = document.createElement('tr');
+        empty.className = 'no-results';
+        empty.innerHTML = '<td colspan="9" class="empty">No matches.</td>';
+        table.querySelector('tbody').appendChild(empty);
+      }
+      empty.classList.toggle('hidden', shown !== 0);
+    });
+  });
+
+  // add customer
+  const dialog = document.getElementById('customer-dialog');
+  function openCustomer(){ dialog.showModal(); document.getElementById('c-name').focus(); }
+  function closeCustomer(){ dialog.close(); }
+  document.getElementById('customer-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('c-name').value.trim();
+    const email = document.getElementById('c-email').value.trim();
+    const city = document.getElementById('c-city').value.trim();
+    if (!name) return;
+    const code = 'C-' + (1000 + document.querySelectorAll('#customers tbody tr:not(.no-results)').length + 1);
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td class="mono"></td><td class="strong"></td><td class="muted"></td><td></td><td class="num">$0.00</td>';
+    tr.children[0].textContent = code;
+    tr.children[1].textContent = name;
+    tr.children[2].textContent = email || '—';
+    tr.children[3].textContent = city || '—';
+    document.querySelector('#customers tbody').prepend(tr);
+    document.getElementById('customer-form').reset();
+    closeCustomer();
+    toast('Customer "' + name + '" added');
+  });
+
+  // stock adjust
+  document.querySelectorAll('#items [data-adjust]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const row = btn.closest('tr');
+      const delta = parseInt(btn.dataset.adjust, 10);
+      const onhand = row.querySelector('.onhand');
+      const stock = Math.max(0, parseInt(row.dataset.stock, 10) + delta);
+      row.dataset.stock = stock;
+      onhand.textContent = stock;
+      const reorder = parseInt(row.dataset.reorder, 10);
+      const badge = row.querySelector('.badge');
+      const bar = row.querySelector('.bar');
+      bar.className = 'bar';
+      if (stock <= reorder) {
+        badge.className = 'badge danger'; badge.textContent = 'Low';
+        bar.classList.add('low');
+      } else if (stock <= reorder * 2) {
+        badge.className = 'badge warn'; badge.textContent = 'Reorder soon';
+        bar.classList.add('mid');
+      } else {
+        badge.className = 'badge ok'; badge.textContent = 'In stock';
+      }
+      bar.querySelector('i').style.width = Math.min(100, Math.round(stock / (reorder * 4) * 100)) + '%';
+      toast(row.dataset.sku + ' adjusted ' + (delta > 0 ? '+' : '') + delta);
+    });
+  });
+</script>
+</body>
+</html>

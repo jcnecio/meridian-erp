@@ -1,0 +1,18 @@
+# binaries
+/bin/
+/erp
+*.exe
+/data/
+app/data/
+
+# env / secrets
+.env
+.env.*
+!.env.example
+sess
+
+# tooling
+node_modules/
+.DS_Store
+*.log
+/tmp/

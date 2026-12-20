@@ -1,0 +1,30 @@
+{{define "attachments_table"}}
+<div id="attachments-table">
+  {{if .Attachments}}
+  <table class="table">
+    <thead>
+      <tr>
+        <th>File</th><th>Type</th><th class="num">Size</th><th>Uploaded</th><th class="right"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range .Attachments}}
+      <tr>
+        <td><a class="strong link filename" href="/documents/{{.ID}}" title="{{.Filename}}">{{.Filename}}</a></td>
+        <td class="muted">{{.ContentType}}</td>
+        <td class="num">{{size .SizeBytes}}</td>
+        <td class="muted">{{date .UploadedAt}}</td>
+        <td class="right">
+          <button class="btn tiny ghost" hx-post="/documents/{{.ID}}/delete"
+                  hx-target="#attachments-table" hx-swap="outerHTML"
+                  hx-confirm="Delete {{.Filename}}?">Delete</button>
+        </td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="empty">No documents uploaded yet. Files are stored outside the database.</p>
+  {{end}}
+</div>
+{{end}}

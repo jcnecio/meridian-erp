@@ -1,0 +1,39 @@
+{{define "items_table"}}
+<div id="items-table">
+  {{if .Items}}
+  <table class="table">
+    <thead>
+      <tr>
+        <th>SKU</th><th>Item</th>
+        <th class="num">Price</th><th class="num">On hand</th>
+        <th>Status</th><th class="right">Adjust</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range .Items}}
+      <tr>
+        <td class="mono">{{.SKU}}</td>
+        <td class="strong">{{.Name}}</td>
+        <td class="num">{{money .PriceCents}}</td>
+        <td class="num">{{.OnHand}}</td>
+        <td>
+          {{if .LowStock}}<span class="badge danger">Low</span>
+          {{else}}<span class="badge ok">In stock</span>{{end}}
+        </td>
+        <td class="right">
+          <button class="btn tiny" hx-post="/inventory/adjust"
+                  hx-vals='{"id":{{.ID}},"delta":10}'
+                  hx-target="#items-table" hx-swap="outerHTML">+10</button>
+          <button class="btn tiny ghost" hx-post="/inventory/adjust"
+                  hx-vals='{"id":{{.ID}},"delta":-1}'
+                  hx-target="#items-table" hx-swap="outerHTML">−1</button>
+        </td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="empty">No items match your search.</p>
+  {{end}}
+</div>
+{{end}}

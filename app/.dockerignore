@@ -1,0 +1,11 @@
+.git
+.gitignore
+Dockerfile
+docker-compose.yml
+deploy
+*.md
+.env
+.env.*
+/erp
+/tmp
+/data

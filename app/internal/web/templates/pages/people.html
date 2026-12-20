@@ -1,0 +1,28 @@
+{{define "content"}}
+<section class="card">
+  <div class="card-head"><h2>Team directory</h2></div>
+  <table class="table">
+    <thead>
+      <tr><th>Name</th><th>Department</th><th>Role</th></tr>
+    </thead>
+    <tbody>
+      {{range .Employees}}
+      <tr>
+        <td class="strong">{{.Name}}</td>
+        <td>{{.Department}}</td>
+        <td class="muted">{{.Role}}</td>
+      </tr>
+      {{else}}
+      <tr><td colspan="3" class="empty">No employees yet.</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+</section>
+
+<section class="card note">
+  <h2>People module scope</h2>
+  <p>This slice exposes the employee directory. Time tracking, leave requests,
+    payroll exports and org chart land in later milestones — see
+    <code>docs/04-roadmap.md</code>.</p>
+</section>
+{{end}}

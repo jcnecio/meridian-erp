@@ -1,0 +1,41 @@
+{{define "content"}}
+<section class="stats">
+  <article class="stat">
+    <p class="stat-label">Revenue collected</p>
+    <p class="stat-value">{{money .Dashboard.RevenueCents}}</p>
+    <p class="stat-note">Paid invoices</p>
+  </article>
+  <article class="stat">
+    <p class="stat-label">Outstanding</p>
+    <p class="stat-value">{{money .Dashboard.OutstandingCents}}</p>
+    <p class="stat-note">Open + overdue</p>
+  </article>
+  <article class="stat">
+    <p class="stat-label">Invoices</p>
+    <p class="stat-value">{{len .Invoices}}</p>
+    <p class="stat-note">This demo ledger</p>
+  </article>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Invoices</h2></div>
+  <table class="table">
+    <thead>
+      <tr><th>Invoice</th><th>Customer</th><th>Status</th><th>Due</th><th class="num">Amount</th></tr>
+    </thead>
+    <tbody>
+      {{range .Invoices}}
+      <tr>
+        <td class="mono">{{.Number}}</td>
+        <td class="strong">{{.Customer}}</td>
+        <td><span class="badge {{status .Status}}">{{.Status}}</span></td>
+        <td class="muted">{{date .DueDate}}</td>
+        <td class="num">{{money .AmountCents}}</td>
+      </tr>
+      {{else}}
+      <tr><td colspan="5" class="empty">No invoices yet.</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+</section>
+{{end}}

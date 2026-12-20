@@ -1,0 +1,46 @@
+{{define "content"}}
+<section class="card">
+  <div class="card-head">
+    <h2>Customers</h2>
+    <div class="row">
+      <input class="input" type="search" name="q" placeholder="Search customers…"
+             hx-get="/sales/customers" hx-trigger="input changed delay:300ms"
+             hx-target="#customers-table" hx-swap="outerHTML">
+      <details class="add">
+        <summary class="btn primary">New customer</summary>
+        <form class="popover" hx-post="/sales/customers"
+              hx-target="#customers-table" hx-swap="outerHTML"
+              hx-on::after-request="if(event.detail.successful) this.reset()">
+          <label>Name <input class="input" name="name" required></label>
+          <label>Email <input class="input" type="email" name="email"></label>
+          <label>City <input class="input" name="city"></label>
+          <button class="btn primary" type="submit">Add customer</button>
+        </form>
+      </details>
+    </div>
+  </div>
+  {{template "customers_table" .}}
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Sales orders</h2></div>
+  <table class="table">
+    <thead>
+      <tr><th>Order</th><th>Customer</th><th>Status</th><th>Created</th><th class="num">Total</th></tr>
+    </thead>
+    <tbody>
+      {{range .Orders}}
+      <tr>
+        <td class="mono">{{.Number}}</td>
+        <td class="strong">{{.Customer}}</td>
+        <td><span class="badge {{status .Status}}">{{.Status}}</span></td>
+        <td class="muted">{{date .CreatedAt}}</td>
+        <td class="num">{{money .TotalCents}}</td>
+      </tr>
+      {{else}}
+      <tr><td colspan="5" class="empty">No orders yet.</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+</section>
+{{end}}

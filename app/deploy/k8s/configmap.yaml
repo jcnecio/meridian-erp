@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: erp-config
+data:
+  ERP_ADDR: ":8080"
+  # Safe across replicas: seeding is serialized behind an advisory lock.
+  ERP_SEED: "true"
+  # Uploads: configure S3_* (see docs/05-deployment.md) to use object storage.
+  # Without them the app writes to this directory — fine for the demo, but
+  # uploads are lost with the pod. Use an emptyDir or a PVC.
+  ERP_DATA_DIR: "/data"

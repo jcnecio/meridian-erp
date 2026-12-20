@@ -1,0 +1,38 @@
+{{define "content"}}
+<section class="card">
+  <div class="card-head"><h2>Suppliers</h2></div>
+  <table class="table">
+    <thead>
+      <tr><th>ID</th><th>Supplier</th><th>Email</th></tr>
+    </thead>
+    <tbody>
+      {{range .Suppliers}}
+      <tr>
+        <td class="mono">#{{.ID}}</td>
+        <td class="strong">{{.Name}}</td>
+        <td class="muted">{{.Email}}</td>
+      </tr>
+      {{else}}
+      <tr><td colspan="3" class="empty">No suppliers yet.</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+</section>
+
+<section class="grid-2">
+  <article class="card note">
+    <h2>Purchase order workflow</h2>
+    <p>The scaffold ships the supplier directory and the data model for purchase
+      orders. The next slice adds requisition → approval → goods receipt →
+      three-way match against invoices.</p>
+  </article>
+  <article class="card note">
+    <h2>Where this connects</h2>
+    <ul class="ticks">
+      <li>Goods receipt writes a stock movement (Inventory)</li>
+      <li>Vendor bill feeds Accounts Payable (Finance)</li>
+      <li>Reorder points raise suggested POs (Dashboard)</li>
+    </ul>
+  </article>
+</section>
+{{end}}
