@@ -12,6 +12,16 @@ packaged with **Docker** and **Kubernetes**.
 | Mockup | [`mockup/index.html`](mockup/index.html) | Standalone clickable UI — open it in a browser |
 | Scaffold | [`app/`](app/) | Working Go + htmx + PostgreSQL app, containerized |
 
+## Screenshots
+
+| Dashboard | Sales | Inventory |
+| --- | --- | --- |
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Sales](docs/screenshots/sales.png) | ![Inventory](docs/screenshots/inventory.png) |
+
+| Purchasing | Finance | People | Documents |
+| --- | --- | --- | --- |
+| ![Purchasing](docs/screenshots/purchasing.png) | ![Finance](docs/screenshots/finance.png) | ![People](docs/screenshots/people.png) | ![Documents](docs/screenshots/documents.png) |
+
 ## The suite at a glance
 
 ```text
