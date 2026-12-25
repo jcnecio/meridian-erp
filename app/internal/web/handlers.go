@@ -15,7 +15,7 @@ func (s *Server) dashboard(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.tmpl.render(w, "dashboard", viewData{
-		Title: "Dashboard", Active: "dashboard", Backend: s.backend, Dashboard: d,
+		Title: "Dashboard", Active: "dashboard", Backend: s.backend, Dashboard: d, EnabledModules: s.modules,
 	})
 }
 
@@ -32,7 +32,7 @@ func (s *Server) sales(w http.ResponseWriter, r *http.Request) {
 	}
 	s.tmpl.render(w, "sales", viewData{
 		Title: "Sales", Active: "sales", Backend: s.backend,
-		Customers: customers, Orders: orders,
+		Customers: customers, Orders: orders, EnabledModules: s.modules,
 	})
 }
 
@@ -83,7 +83,7 @@ func (s *Server) inventory(w http.ResponseWriter, r *http.Request) {
 	}
 	s.tmpl.render(w, "inventory", viewData{
 		Title: "Inventory", Active: "inventory", Backend: s.backend,
-		Items: items, Movements: moves,
+		Items: items, Movements: moves, EnabledModules: s.modules,
 	})
 }
 
@@ -122,7 +122,7 @@ func (s *Server) purchasing(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.tmpl.render(w, "purchasing", viewData{
-		Title: "Purchasing", Active: "purchasing", Backend: s.backend, Suppliers: suppliers,
+		Title: "Purchasing", Active: "purchasing", Backend: s.backend, Suppliers: suppliers, EnabledModules: s.modules,
 	})
 }
 
@@ -139,7 +139,7 @@ func (s *Server) finance(w http.ResponseWriter, r *http.Request) {
 	}
 	s.tmpl.render(w, "finance", viewData{
 		Title: "Finance", Active: "finance", Backend: s.backend,
-		Invoices: invoices, Dashboard: d,
+		Invoices: invoices, Dashboard: d, EnabledModules: s.modules,
 	})
 }
 
@@ -150,7 +150,7 @@ func (s *Server) people(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.tmpl.render(w, "people", viewData{
-		Title: "People", Active: "people", Backend: s.backend, Employees: employees,
+		Title: "People", Active: "people", Backend: s.backend, Employees: employees, EnabledModules: s.modules,
 	})
 }
 

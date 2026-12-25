@@ -1,5 +1,5 @@
 # Single-instance PostgreSQL for a dev/demo cluster. For production prefer a
-# managed service (RDS, Cloud SQL, Neon, …) and point DATABASE_URL at it.
+# managed service (RDS, Cloud SQL, Neon, ...) and point DATABASE_URL at it.
 apiVersion: v1
 kind: Service
 metadata:

@@ -1,18 +1,18 @@
-# 02 · Modules
+# 02 | Modules
 
 The suite is organized as vertical modules that share one database and one UI
 shell. Each module owns its tables, its handlers and its screens; cross-module
 effects go through explicit service calls.
 
 ```text
-┌──────────────────────────── Meridian ERP ────────────────────────────┐
-│  Foundation: identity · org · permissions · numbering · audit        │
-├──────────┬───────────┬────────────┬───────────┬──────────┬───────────┤
-│  Sales   │ Inventory │ Purchasing │  Finance  │  People  │ Reporting │
-│  quotes  │ items     │ suppliers  │ AR / AP   │ directory│ saved     │
-│  orders  │ stock     │ POs        │ GL / tax  │ leave    │ views     │
-│  prices  │ counts    │ receipts   │ payments  │ payroll  │ exports   │
-└──────────┴───────────┴────────────┴───────────┴──────────┴───────────┘
++---------------------------- Meridian ERP ----------------------------+
+|  Foundation: identity | org | permissions | numbering | audit        |
++----------+-----------+------------+-----------+----------+-----------+
+|  Sales   | Inventory | Purchasing |  Finance  |  People  | Reporting |
+|  quotes  | items     | suppliers  | AR / AP   | directory| saved     |
+|  orders  | stock     | POs        | GL / tax  | leave    | views     |
+|  prices  | counts    | receipts   | payments  | payroll  | exports   |
++----------+-----------+------------+-----------+----------+-----------+
 ```
 
 ## Foundation
@@ -23,7 +23,7 @@ between a demo and a system.
 - Organizations and users, roles and permissions
 - Document numbering per type and year (`SO-2026-0001`)
 - Audit log and change history
-- File attachments — a general document store today; links to invoices, POs and
+- File attachments -- a general document store today; links to invoices, POs and
   employees arrive with those modules
 - Notifications and a simple activity feed
 - Currency, tax rate and unit-of-measure reference data
@@ -42,8 +42,8 @@ Core entities: `customers`, `contacts`, `price_lists`, `quotes`,
 MVP:
 
 - Customer directory with search and open balance
-- Quotes → sales orders with line items, discounts and tax
-- Order statuses: draft → confirmed → fulfilled → closed
+- Quotes to sales orders with line items, discounts and tax
+- Order statuses: draft to confirmed to fulfilled to closed
 - Fulfilment creates stock movements and an invoice
 - Customer statement and order history
 
@@ -62,7 +62,7 @@ Core entities: `items`, `categories`, `warehouses`, `stock_movements`,
 MVP:
 
 - Item master: SKU, unit, price, reorder point
-- Stock ledger — every change is an immutable movement row
+- Stock ledger -- every change is an immutable movement row
 - Adjustments with a reason code, transfers between warehouses
 - Low-stock view and reorder suggestions
 - Valuation at cost (FIFO/average in a later milestone)
@@ -83,9 +83,9 @@ Core entities: `suppliers`, `requisitions`, `purchase_orders`,
 MVP:
 
 - Supplier directory and terms (lead time, currency, payment terms)
-- Requisition → approval → purchase order
+- Requisition to approval to purchase order
 - Goods receipt updates stock and PO status
-- Three-way match: PO ↔ receipt ↔ vendor bill
+- Three-way match: PO to receipt to vendor bill
 - Suggested POs from reorder points
 
 Later: blanket orders, price agreements, supplier scorecards, landed cost.
@@ -109,7 +109,7 @@ MVP:
 - Reports: trial balance, P&L, balance sheet, cash position
 - Period close and locking
 
-Rules: every posting is balanced (Σ debits = Σ credits); documents are voided,
+Rules: every posting is balanced (Sum debits = Sum credits); documents are voided,
 never deleted; money is integer minor units.
 
 **In the scaffold:** invoice list, receivables rollups, aging summary in the
@@ -131,7 +131,7 @@ MVP:
 
 Later: recruiting, onboarding checklists, performance reviews, benefits.
 
-**In the scaffold:** employee directory and department view.
+**In the scaffold:** employee directory, an attendance sheet per pay period (days worked/scheduled), and a PH payroll slice (SSS/PhilHealth/Pag-IBIG/BIR withholding, draft/finalize, CSV export).
 
 ## Reporting
 
@@ -155,13 +155,13 @@ Purpose: one place to answer "how are we doing?" without exporting to Excel.
 
 | Flow | Steps |
 | --- | --- |
-| Order-to-cash | Quote → SO → pick/pack → ship (stock ↓) → invoice (AR ↑) → payment (cash ↑) → GL |
-| Procure-to-pay | Requisition → PO → receipt (stock ↑) → vendor bill → 3-way match → payment → GL |
-| Record-to-report | Journal entries → trial balance → P&L / balance sheet → period close |
-| Hire-to-retire | Employee → time/leave → payroll run → journal → GL |
+| Order-to-cash | Quote to SO to pick/pack to ship (stock v) to invoice (AR ^) to payment (cash ^) to GL |
+| Procure-to-pay | Requisition to PO to receipt (stock ^) to vendor bill to 3-way match to payment to GL |
+| Record-to-report | Journal entries to trial balance to P&L / balance sheet to period close |
+| Hire-to-retire | Employee to time/leave to payroll run to journal to GL |
 
 ## Build order
 
-Foundation → Inventory → Sales → Purchasing → Finance → People → Reporting.
+Foundation to Inventory to Sales to Purchasing to Finance to People to Reporting.
 Inventory and Sales come first because they exercise the ledgers and numbering
 that Finance later depends on.

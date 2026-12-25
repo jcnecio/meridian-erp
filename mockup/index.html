@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Meridian ERP — clickable mockup</title>
+<title>Meridian ERP -- clickable mockup</title>
 <style>
 :root{
   --bg:#f1f5f9;--panel:#fff;--ink:#0f172a;--soft:#334155;--muted:#64748b;--line:#e2e8f0;
@@ -185,7 +185,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
       <a data-page="people"><svg class="icon"><use href="#i-users"/></svg>People</a>
       <a data-page="reports"><svg class="icon"><use href="#i-chart"/></svg>Reports</a>
     </nav>
-    <div class="sidebar-foot"><span class="dot"></span><span>Clickable mockup · no backend</span></div>
+    <div class="sidebar-foot"><span class="dot"></span><span>Clickable mockup | no backend</span></div>
   </aside>
 
   <div class="main">
@@ -208,7 +208,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
           <article class="stat">
             <p class="stat-label">Revenue collected</p>
             <p class="stat-value">$320,480</p>
-            <p class="stat-note"><span class="trend">▲ 12.4%</span> vs last month</p>
+            <p class="stat-note"><span class="trend">^ 12.4%</span> vs last month</p>
           </article>
           <article class="stat">
             <p class="stat-label">Open orders</p>
@@ -266,9 +266,9 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
           <article class="card">
             <div class="card-head"><h2>Activity</h2></div>
             <ul class="list">
-              <li><div><p class="strong">SO-2454 confirmed</p><p class="muted">Delta Logistics · 10 min ago</p></div><span class="badge info">sales</span></li>
-              <li><div><p class="strong">PO-331 received</p><p class="muted">Northwind Materials · 1 hr ago</p></div><span class="badge ok">stock</span></li>
-              <li><div><p class="strong">INV-8803 overdue</p><p class="muted">Delta Logistics · due 2 days ago</p></div><span class="badge danger">finance</span></li>
+              <li><div><p class="strong">SO-2454 confirmed</p><p class="muted">Delta Logistics | 10 min ago</p></div><span class="badge info">sales</span></li>
+              <li><div><p class="strong">PO-331 received</p><p class="muted">Northwind Materials | 1 hr ago</p></div><span class="badge ok">stock</span></li>
+              <li><div><p class="strong">INV-8803 overdue</p><p class="muted">Delta Logistics | due 2 days ago</p></div><span class="badge danger">finance</span></li>
             </ul>
           </article>
         </div>
@@ -280,7 +280,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
           <div class="card-head">
             <h2>Customers</h2>
             <div class="row">
-              <input class="input" type="search" placeholder="Search customers…" data-filter="customers">
+              <input class="input" type="search" placeholder="Search customers..." data-filter="customers">
               <button class="btn primary" onclick="openCustomer()">New customer</button>
             </div>
           </div>
@@ -298,7 +298,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
         </article>
 
         <article class="card">
-          <div class="card-head"><h2>Sales orders</h2><span class="muted" style="font-size:12px">4 open · 2 fulfilled</span></div>
+          <div class="card-head"><h2>Sales orders</h2><span class="muted" style="font-size:12px">4 open | 2 fulfilled</span></div>
           <table class="table">
             <thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Created</th><th class="num">Total</th></tr></thead>
             <tbody>
@@ -324,7 +324,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
         <article class="card">
           <div class="card-head">
             <h2>Stock on hand</h2>
-            <input class="input" type="search" placeholder="Search items or SKU…" data-filter="items">
+            <input class="input" type="search" placeholder="Search items or SKU..." data-filter="items">
           </div>
           <table class="table" id="items">
             <thead><tr><th>SKU</th><th>Item</th><th class="num">Price</th><th>Level</th><th class="num">On hand</th><th>Status</th><th class="right">Adjust</th></tr></thead>
@@ -333,37 +333,37 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
                 <td class="mono">SKU-101</td><td class="strong">Oak Desk Lamp</td><td class="num">$89.00</td>
                 <td><div class="bar"><i style="width:100%"></i></div></td>
                 <td class="num onhand">42</td><td><span class="badge ok">In stock</span></td>
-                <td class="right"><button class="btn tiny" data-adjust="10">+10</button> <button class="btn tiny ghost" data-adjust="-1">−1</button></td>
+                <td class="right"><button class="btn tiny" data-adjust="10">+10</button> <button class="btn tiny ghost" data-adjust="-1">-1</button></td>
               </tr>
               <tr data-stock="8" data-reorder="10" data-sku="SKU-102">
                 <td class="mono">SKU-102</td><td class="strong">Linen Chair</td><td class="num">$245.00</td>
                 <td><div class="bar low"><i style="width:26%"></i></div></td>
                 <td class="num onhand">8</td><td><span class="badge danger">Low</span></td>
-                <td class="right"><button class="btn tiny" data-adjust="10">+10</button> <button class="btn tiny ghost" data-adjust="-1">−1</button></td>
+                <td class="right"><button class="btn tiny" data-adjust="10">+10</button> <button class="btn tiny ghost" data-adjust="-1">-1</button></td>
               </tr>
               <tr data-stock="64" data-reorder="20" data-sku="SKU-103">
                 <td class="mono">SKU-103</td><td class="strong">Walnut Shelf</td><td class="num">$159.00</td>
                 <td><div class="bar"><i style="width:100%"></i></div></td>
                 <td class="num onhand">64</td><td><span class="badge ok">In stock</span></td>
-                <td class="right"><button class="btn tiny" data-adjust="10">+10</button> <button class="btn tiny ghost" data-adjust="-1">−1</button></td>
+                <td class="right"><button class="btn tiny" data-adjust="10">+10</button> <button class="btn tiny ghost" data-adjust="-1">-1</button></td>
               </tr>
               <tr data-stock="5" data-reorder="12" data-sku="SKU-104">
                 <td class="mono">SKU-104</td><td class="strong">Ceramic Planter</td><td class="num">$32.00</td>
                 <td><div class="bar low"><i style="width:12%"></i></div></td>
                 <td class="num onhand">5</td><td><span class="badge danger">Low</span></td>
-                <td class="right"><button class="btn tiny" data-adjust="10">+10</button> <button class="btn tiny ghost" data-adjust="-1">−1</button></td>
+                <td class="right"><button class="btn tiny" data-adjust="10">+10</button> <button class="btn tiny ghost" data-adjust="-1">-1</button></td>
               </tr>
               <tr data-stock="120" data-reorder="30" data-sku="SKU-105">
                 <td class="mono">SKU-105</td><td class="strong">Cotton Throw</td><td class="num">$56.00</td>
                 <td><div class="bar"><i style="width:100%"></i></div></td>
                 <td class="num onhand">120</td><td><span class="badge ok">In stock</span></td>
-                <td class="right"><button class="btn tiny" data-adjust="10">+10</button> <button class="btn tiny ghost" data-adjust="-1">−1</button></td>
+                <td class="right"><button class="btn tiny" data-adjust="10">+10</button> <button class="btn tiny ghost" data-adjust="-1">-1</button></td>
               </tr>
               <tr data-stock="4" data-reorder="10" data-sku="SKU-106">
                 <td class="mono">SKU-106</td><td class="strong">Rattan Basket</td><td class="num">$44.00</td>
                 <td><div class="bar low"><i style="width:8%"></i></div></td>
                 <td class="num onhand">4</td><td><span class="badge danger">Low</span></td>
-                <td class="right"><button class="btn tiny" data-adjust="10">+10</button> <button class="btn tiny ghost" data-adjust="-1">−1</button></td>
+                <td class="right"><button class="btn tiny" data-adjust="10">+10</button> <button class="btn tiny ghost" data-adjust="-1">-1</button></td>
               </tr>
             </tbody>
           </table>
@@ -376,8 +376,8 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
               <thead><tr><th>Item</th><th>Delta</th><th>Reason</th><th>When</th></tr></thead>
               <tbody>
                 <tr><td class="mono">SKU-106</td><td class="pos num">+24</td><td>Purchase receipt</td><td class="muted">Today</td></tr>
-                <tr><td class="mono">SKU-104</td><td class="neg num">−6</td><td>Sales order SO-2453</td><td class="muted">Yesterday</td></tr>
-                <tr><td class="mono">SKU-102</td><td class="neg num">−3</td><td>Sales order SO-2451</td><td class="muted">2 days ago</td></tr>
+                <tr><td class="mono">SKU-104</td><td class="neg num">-6</td><td>Sales order SO-2453</td><td class="muted">Yesterday</td></tr>
+                <tr><td class="mono">SKU-102</td><td class="neg num">-3</td><td>Sales order SO-2451</td><td class="muted">2 days ago</td></tr>
                 <tr><td class="mono">SKU-101</td><td class="pos num">+20</td><td>Purchase receipt</td><td class="muted">4 days ago</td></tr>
               </tbody>
             </table>
@@ -386,7 +386,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
             <h2>Every change is a ledger entry</h2>
             <p>Adjusting stock writes an immutable <code>stock_movements</code> row and updates
               <code>on_hand</code> in the same transaction. The ledger is the audit trail.</p>
-            <p class="muted">Click +10 or −1 above — the level, badge and toast update live.</p>
+            <p class="muted">Click +10 or -1 above -- the level, badge and toast update live.</p>
           </article>
         </div>
       </section>
@@ -400,7 +400,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
         </div>
 
         <article class="card">
-          <div class="card-head"><h2>Purchase orders</h2><span class="muted" style="font-size:12px">Requisition → approval → receipt → bill</span></div>
+          <div class="card-head"><h2>Purchase orders</h2><span class="muted" style="font-size:12px">Requisition, approval, receipt, bill</span></div>
           <table class="table">
             <thead><tr><th>PO</th><th>Supplier</th><th>Status</th><th>Expected</th><th class="num">Amount</th></tr></thead>
             <tbody>
@@ -455,8 +455,8 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
             <div class="card-head"><h2>Receivables aging</h2></div>
             <ul class="kpi-list">
               <li><span>Current</span><b>$74,180</b></li>
-              <li><span>1–30 days</span><b>$8,940</b></li>
-              <li><span>31–60 days</span><b>$2,400</b></li>
+              <li><span>1-30 days</span><b>$8,940</b></li>
+              <li><span>31-60 days</span><b>$2,400</b></li>
               <li><span>60+ days</span><b>$720</b></li>
             </ul>
           </article>
@@ -472,7 +472,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
       <!-- ================= PEOPLE ================= -->
       <section class="page" id="page-people">
         <div class="stats">
-          <article class="stat"><p class="stat-label">Headcount</p><p class="stat-value">24</p><p class="stat-note">18 full-time · 6 contract</p></article>
+          <article class="stat"><p class="stat-label">Headcount</p><p class="stat-value">24</p><p class="stat-note">18 full-time | 6 contract</p></article>
           <article class="stat"><p class="stat-label">Open roles</p><p class="stat-value">3</p><p class="stat-note">2 in Operations</p></article>
           <article class="stat ok"><p class="stat-label">Avg tenure</p><p class="stat-value">2.8 yrs</p><p class="stat-note">Company-wide</p></article>
         </div>
@@ -537,9 +537,9 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
         </div>
 
         <div class="grid-3">
-          <article class="card"><div class="card-head"><h2>Inventory valuation</h2></div><ul class="kpi-list"><li><span>At cost</span><b>$42,310</b></li><li><span>At retail</span><b>$71,860</b></li><li><span>Turnover</span><b>5.2×</b></li></ul></article>
+          <article class="card"><div class="card-head"><h2>Inventory valuation</h2></div><ul class="kpi-list"><li><span>At cost</span><b>$42,310</b></li><li><span>At retail</span><b>$71,860</b></li><li><span>Turnover</span><b>5.2x</b></li></ul></article>
           <article class="card"><div class="card-head"><h2>Sales funnel</h2></div><ul class="kpi-list"><li><span>Quotes sent</span><b>38</b></li><li><span>Won</span><b>21</b></li><li><span>Win rate</span><b>55%</b></li></ul></article>
-          <article class="card"><div class="card-head"><h2>Cash position</h2></div><ul class="kpi-list"><li><span>Bank</span><b>$128,400</b></li><li><span>Receivables</span><b>$86,240</b></li><li><span>Payables</span><b>−$18,640</b></li></ul></article>
+          <article class="card"><div class="card-head"><h2>Cash position</h2></div><ul class="kpi-list"><li><span>Bank</span><b>$128,400</b></li><li><span>Receivables</span><b>$86,240</b></li><li><span>Payables</span><b>-$18,640</b></li></ul></article>
         </div>
 
         <article class="card note">
@@ -556,7 +556,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
 <!-- add customer modal -->
 <dialog id="customer-dialog">
   <form method="dialog" id="customer-form">
-    <div class="dialog-head"><h3>New customer</h3><button class="x" type="button" onclick="closeCustomer()">×</button></div>
+    <div class="dialog-head"><h3>New customer</h3><button class="x" type="button" onclick="closeCustomer()">x</button></div>
     <div class="dialog-body">
       <label>Name <input class="input" id="c-name" required></label>
       <label>Email <input class="input" type="email" id="c-email"></label>
@@ -629,8 +629,8 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
     tr.innerHTML = '<td class="mono"></td><td class="strong"></td><td class="muted"></td><td></td><td class="num">$0.00</td>';
     tr.children[0].textContent = code;
     tr.children[1].textContent = name;
-    tr.children[2].textContent = email || '—';
-    tr.children[3].textContent = city || '—';
+    tr.children[2].textContent = email || '--';
+    tr.children[3].textContent = city || '--';
     document.querySelector('#customers tbody').prepend(tr);
     document.getElementById('customer-form').reset();
     closeCustomer();

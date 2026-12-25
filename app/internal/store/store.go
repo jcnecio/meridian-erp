@@ -29,6 +29,8 @@ type Store interface {
 	GetAttachment(ctx context.Context, id int64) (domain.Attachment, error)
 	DeleteAttachment(ctx context.Context, id int64) error
 
+	PayrollStore
+
 	Ping(ctx context.Context) error
 	Close() error
 }

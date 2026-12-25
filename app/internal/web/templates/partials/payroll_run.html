@@ -1,0 +1,72 @@
+{{define "payroll_run"}}
+<section class="card" id="payroll-run">
+  <div class="card-head">
+    <div>
+      <h2>Payslips -- Run #{{.ActiveRun.ID}} ({{.ActiveRun.PeriodCode}})</h2>
+      <p class="muted" style="margin:6px 0 0">Status: <span class="badge {{status (printf "%s" .ActiveRun.Status)}}">{{.ActiveRun.Status}}</span> | Rule: <code>{{.ActiveRun.RuleVersion}}</code></p>
+    </div>
+    <div class="row">
+      <a class="btn tiny ghost" href="/payroll/runs/{{.ActiveRun.ID}}/export">Export CSV</a>
+      {{if eq (printf "%s" .ActiveRun.Status) "draft"}}
+      <form method="post" action="/payroll/runs/{{.ActiveRun.ID}}/finalize" style="display:inline">
+        <button class="btn primary" type="submit">Finalize run</button>
+      </form>
+      <form method="post" action="/payroll/runs/{{.ActiveRun.ID}}/delete" style="display:inline" onsubmit="return confirm('Delete this draft payroll run? This cannot be undone.');">
+        <button class="btn danger" type="submit">Delete draft</button>
+      </form>
+      {{end}}
+    </div>
+  </div>
+  <div style="overflow:auto">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Employee</th>
+        <th class="num">Attendance</th>
+        <th class="num">Basic</th>
+        <th class="num">Allowances</th>
+        <th class="num">Gross</th>
+        <th class="num">SSS (EE)</th>
+        <th class="num">PhilHealth</th>
+        <th class="num">Pag-IBIG</th>
+        <th class="num">Tax</th>
+        <th class="num">Net</th>
+      </tr>
+    </thead>
+    <tbody>
+    {{range .ActiveRun.Lines}}
+      <tr>
+        <td><span class="strong">{{.EmployeeName}}</span><div class="muted small">{{.EmployeeCode}} | {{.Department}}</div></td>
+        <td class="num muted small">{{daysHours .DaysWorked}} / {{daysHours .WorkDays}}</td>
+        <td class="num">{{money .BasicPay}}</td>
+        <td class="num">{{money (add64 .TaxableAllowance .NontaxableAllowance)}}</td>
+        <td class="num">{{money .GrossPay}}</td>
+        <td class="num">{{money .SSSEmployee}}</td>
+        <td class="num">{{money .PhilHealthEE}}</td>
+        <td class="num">{{money .PagIBIGEE}}</td>
+        <td class="num">{{money .WithholdingTax}}</td>
+        <td class="num strong">{{money .NetPay}}</td>
+      </tr>
+    {{else}}
+      <tr><td colspan="10" class="empty">No payslips.</td></tr>
+    {{end}}
+    </tbody>
+    <tfoot>
+      <tr class="totals-row">
+        <th>Totals</th>
+        <th></th>
+        <th></th>
+        <th></th>
+        <th class="num">{{money .ActiveRun.Totals.Gross}}</th>
+        <th class="num">{{money .ActiveRun.Totals.SSS}}</th>
+        <th class="num">{{money .ActiveRun.Totals.PhilHealth}}</th>
+        <th class="num">{{money .ActiveRun.Totals.PagIBIG}}</th>
+        <th class="num">{{money .ActiveRun.Totals.Tax}}</th>
+        <th class="num">{{money .ActiveRun.Totals.Net}}</th>
+      </tr>
+    </tfoot>
+  </table>
+  </div>
+  <p class="muted small card-pad" style="padding-top:0">Attendance is shown as days/hours (8 hours = 1 day) and prorates basic pay. Employer share (remittance): SSS {{money .ActiveRun.Totals.EmployerSSS}} | PhilHealth {{money .ActiveRun.Totals.EmployerPH}} | Pag-IBIG {{money .ActiveRun.Totals.EmployerPI}}</p>
+</section>
+{{end}}

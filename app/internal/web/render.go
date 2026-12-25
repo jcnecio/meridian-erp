@@ -6,12 +6,14 @@ import (
 	"fmt"
 	"html/template"
 	"io/fs"
+	"math"
 	"net/http"
 	"path"
 	"strings"
 	"time"
 
 	"erp/internal/domain"
+	"erp/internal/payroll"
 )
 
 //go:embed templates
@@ -23,21 +25,62 @@ var staticFS embed.FS
 // viewData is the union of everything the pages render. A scaffold favors a
 // single struct over per-page types; split it as the suite grows.
 type viewData struct {
-	Title       string
-	Active      string
-	Backend     string
-	BlobBackend string
-	Query       string
+	Title          string
+	Active         string
+	Backend        string
+	BlobBackend    string
+	Query          string
+	EnabledModules map[string]bool
 
-	Dashboard   domain.Dashboard
-	Customers   []domain.Customer
-	Items       []domain.Item
-	Orders      []domain.SalesOrder
-	Suppliers   []domain.Supplier
-	Invoices    []domain.Invoice
-	Employees   []domain.Employee
-	Movements   []domain.StockMovement
-	Attachments []domain.Attachment
+	Dashboard       domain.Dashboard
+	Customers       []domain.Customer
+	Items           []domain.Item
+	Orders          []domain.SalesOrder
+	Suppliers       []domain.Supplier
+	Invoices        []domain.Invoice
+	Employees       []domain.Employee
+	Movements       []domain.StockMovement
+	Attachments     []domain.Attachment
+	EmployeesPH     []domain.EmployeePH
+	PayPeriods      []domain.PayPeriod
+	PayrollRuns     []domain.PayrollRun
+	ActiveRun       *domain.PayrollRun
+	PeriodsWithRuns map[int64]bool
+
+	Attendance            []domain.AttendanceRecord
+	AttendanceBreakdown   *payroll.CalendarBreakdown
+	AttendanceSchedule    string
+	AttendanceSaved       bool
+	AttendanceSchedules   map[int64]string
+	SelectedPeriodID      int64
+	AttendanceCalendar    []CalMonth
+	AttendancePeriodLabel string
+
+	CalendarHolidays  []domain.Holiday
+	CalendarSchedules []domain.WorkSchedule
+	CalendarEmployees []domain.EmployeePH
+	CalendarPolicy    payroll.CalendarPolicy
+	CalendarSaved     bool
+}
+
+// CalMonth is one month grid on the attendance calendar view.
+type CalMonth struct {
+	Label string
+	Weeks [][]CalCell
+}
+
+// CalCell is one day (or padding cell) in a CalMonth week row, Mon-Sun.
+type CalCell struct {
+	Date          time.Time
+	Day           int
+	Weekday       string
+	DayType       string
+	HolidayName   string
+	Status        string
+	Scheduled     bool
+	PaidNotWorked bool
+	InPeriod      bool
+	Pad           bool
 }
 
 type toastMsg struct {
@@ -50,12 +93,66 @@ type templateSet struct {
 	pages map[string]*template.Template
 }
 
-func newTemplateSet() (*templateSet, error) {
+func newTemplateSet(currencySymbol string) (*templateSet, error) {
 	funcs := template.FuncMap{
-		"money":  money,
-		"date":   func(t time.Time) string { return t.Format("2 Jan 2006") },
-		"days":   func(t time.Time) string { return fmt.Sprintf("%+d", int(time.Until(t).Hours()/24)) },
-		"delta":  func(n int) string { return fmt.Sprintf("%+d", n) },
+		"money": func(v any) string { return moneyAny(v, currencySymbol) },
+		"date":  func(t time.Time) string { return t.Format("2 Jan 2006") },
+		"days":  func(t time.Time) string { return fmt.Sprintf("%+d", int(time.Until(t).Hours()/24)) },
+		"delta": func(n int) string { return fmt.Sprintf("%+d", n) },
+		"add64": func(a, b int64) int64 { return a + b },
+		"fmtDays": func(v float64) string { // legacy
+			if v == float64(int64(v)) {
+				return fmt.Sprintf("%.0f", v)
+			}
+			return strings.TrimRight(strings.TrimRight(fmt.Sprintf("%.2f", v), "0"), ".")
+		},
+		"daysHours": func(v float64) string {
+			if v < 0 {
+				v = 0
+			}
+			totalHours := int(math.Round(v * 8.0))
+			d := totalHours / 8
+			h := totalHours % 8
+			if h == 0 {
+				return fmt.Sprintf("%dd", d)
+			}
+			return fmt.Sprintf("%dd %dh", d, h)
+		},
+		"wholeDays": func(v float64) int {
+			if v < 0 {
+				v = 0
+			}
+			totalHours := int(math.Round(v * 8.0))
+			return totalHours / 8
+		},
+		"remHours": func(v float64) int {
+			if v < 0 {
+				v = 0
+			}
+			totalHours := int(math.Round(v * 8.0))
+			return totalHours % 8
+		},
+		"minusf": func(a, b float64) float64 {
+			if a-b < 0 {
+				return 0
+			}
+			return a - b
+		},
+		"fmtCSV": func(days []time.Weekday) string { return payroll.FormatWorkDays(days) },
+		"weekdayList": func(v any) string {
+			switch days := v.(type) {
+			case string:
+				parsed, err := payroll.ParseWorkDays(days)
+				if err != nil {
+					return days
+				}
+				return weekdayNames(parsed)
+			case []time.Weekday:
+				return weekdayNames(days)
+			default:
+				return ""
+			}
+		},
 		"status": statusClass,
 		"size":   humanSize,
 	}
@@ -110,16 +207,39 @@ func (t *templateSet) partial(w http.ResponseWriter, name string, data any) {
 	_, _ = buf.WriteTo(w)
 }
 
-// money formats minor units as $1,234.56.
-func money(c int64) string {
+func moneyAny(v any, symbol string) string {
+	var c int64
+	switch n := v.(type) {
+	case int64:
+		c = n
+	case int:
+		c = int64(n)
+	case int32:
+		c = int64(n)
+	case float64:
+		c = int64(n)
+	case string:
+		// allow preformatted ints
+		fmt.Sscanf(n, "%d", &c)
+	default:
+		c = 0
+	}
+	return money(c, symbol)
+}
+
+// money formats minor units using the configured currency symbol.
+func money(c int64, symbol string) string {
+	if symbol == "" {
+		symbol = "₱"
+	}
 	sign := ""
 	if c < 0 {
 		sign = "-"
 		c = -c
 	}
-	dollars := c / 100
+	whole := c / 100
 	cents := c % 100
-	s := fmt.Sprintf("%d", dollars)
+	s := fmt.Sprintf("%d", whole)
 	var b strings.Builder
 	for i, r := range s {
 		if i > 0 && (len(s)-i)%3 == 0 {
@@ -127,16 +247,16 @@ func money(c int64) string {
 		}
 		b.WriteRune(r)
 	}
-	return fmt.Sprintf("%s$%s.%02d", sign, b.String(), cents)
+	return fmt.Sprintf("%s%s%s.%02d", sign, symbol, b.String(), cents)
 }
 
 func statusClass(status string) string {
 	switch status {
-	case "paid", "fulfilled":
+	case "paid", "fulfilled", "finalized", "active":
 		return "ok"
-	case "open", "confirmed":
+	case "open", "confirmed", "draft":
 		return "info"
-	case "overdue":
+	case "overdue", "inactive":
 		return "danger"
 	default:
 		return "muted"

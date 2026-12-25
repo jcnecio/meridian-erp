@@ -1,4 +1,4 @@
-# 03 · Data model
+# 03 | Data model
 
 PostgreSQL is the system of record. The schema is deliberately conventional:
 integer keys, foreign keys, check-free simple types, and append-only ledgers for
@@ -147,7 +147,7 @@ People       departments, positions, leave_types, leave_requests, leave_balances
 
 - A sales order belongs to one customer and many lines; each line references an
   item and snapshots price and tax at order time.
-- Fulfilment creates `stock_movements` and an invoice; deletion is not allowed —
+- Fulfilment creates `stock_movements` and an invoice; deletion is not allowed --
   use credit notes and return receipts.
 - Purchase orders snapshot supplier pricing; a goods receipt creates stock
   movements; a vendor bill is matched to PO + receipt before payment.
@@ -164,16 +164,16 @@ document_sequences(type, year, last_value)
 ```
 
 `next_number(type)` locks the row, increments, and formats (`SO-2026-0042`).
-Sequences are transactional — a rolled-back order does not consume a number.
+Sequences are transactional -- a rolled-back order does not consume a number.
 The scaffold uses seeded numbers; this table lands with the Finance milestone.
 
 ## Indexes
 
 Baseline indexes shipped with the scaffold:
 
-- `sales_orders(customer_id)`, `invoices(customer_id)` — customer statements
-- `stock_movements(item_id)` — item history / valuation
-- `attachments(uploaded_at desc)` — recent documents
+- `sales_orders(customer_id)`, `invoices(customer_id)` -- customer statements
+- `stock_movements(item_id)` -- item history / valuation
+- `attachments(uploaded_at desc)` -- recent documents
 - unique indexes on `customers.code`, `items.sku`, and document numbers
 
 Add as queries appear: `items(name)`, trigram or `tsvector` search for names,

@@ -1,0 +1,146 @@
+{{define "content"}}
+<section class="card note">
+  <h2>Holidays &amp; work schedules</h2>
+  <p class="muted" style="margin:0">
+    These set the default attendance for each pay period. Regular holidays are paid even when not worked;
+    special non-working days are unpaid unless worked. Saving attendance pins the numbers for that period.
+  </p>
+  <details class="muted small" style="margin-top:10px">
+    <summary>How defaults work</summary>
+    <p style="margin:6px 0 0">
+      A day is scheduled if it falls in the employee's work week. Holidays stay in the scheduled day count,
+      so pay is based on (days worked + paid holidays) / scheduled days. When two holidays fall on the same date,
+      the stronger kind wins (regular &gt; special non-working &gt; special working), then the more specific scope
+      (company &gt; regional &gt; national), then the earliest entry. Holidays on rest days have no effect.
+      Default work week: {{weekdayList .CalendarPolicy.FallbackWorkDays}}.
+    </p>
+  </details>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Holidays</h2></div>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Date</th><th>Name</th><th>Kind</th><th>Scope</th><th>Active</th><th></th></tr></thead>
+    <tbody>
+    {{range .CalendarHolidays}}
+      <tr>
+        <td class="mono">{{date .Date}}</td>
+        <td class="strong cell-name">{{.Name}}</td>
+        <td><span class="badge kind-badge{{if eq .Kind "regular"}} ok{{else if eq .Kind "special_working"}} info{{end}}">{{if eq .Kind "regular"}}Regular - paid{{else if eq .Kind "special_working"}}Special working{{else}}Special non-working{{end}}</span></td>
+        <td class="muted small">{{.Scope}}</td>
+        <td><span class="badge {{if .Active}}ok{{else}}muted{{end}}">{{if .Active}}yes{{else}}no{{end}}</span></td>
+        <td class="right">
+          <form method="post" action="/calendar/holidays/{{.ID}}/delete" style="display:inline">
+            <button class="btn tiny danger" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {{else}}
+      <tr><td colspan="6" class="empty">No holidays configured.</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+  </div>
+  <div class="card-pad">
+    <form method="post" action="/calendar/holidays" class="form-grid">
+      <label>Date <input class="input" type="date" name="holiday_date" required></label>
+      <label class="field-wide">Name <input class="input" name="name" placeholder="Christmas Day" required></label>
+      <label>Kind
+        <select class="input" name="kind">
+          <option value="regular">Regular holiday (paid)</option>
+          <option value="special_nonworking">Special non-working (unpaid)</option>
+          <option value="special_working">Special working (normal pay)</option>
+        </select>
+      </label>
+      <label>Scope
+        <select class="input" name="scope">
+          <option value="national">National</option>
+          <option value="regional">Regional</option>
+          <option value="company">Company</option>
+        </select>
+      </label>
+      <label class="check-row"><input type="checkbox" name="active" checked> Active</label>
+      <div class="form-actions"><button class="btn primary" type="submit">Add holiday</button></div>
+    </form>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Work schedules</h2></div>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Name</th><th>Working days</th><th class="num">Hours/day</th><th>Default</th><th>Active</th><th></th></tr></thead>
+    <tbody>
+    {{range .CalendarSchedules}}
+      <tr>
+        <td class="strong cell-name">{{.Name}}</td>
+        <td class="days-cell">{{weekdayList .WorkDays}}</td>
+        <td class="num">{{.HoursPerDay}}</td>
+        <td><span class="badge {{if .IsDefault}}info{{else}}muted{{end}}">{{if .IsDefault}}yes{{else}}no{{end}}</span></td>
+        <td><span class="badge {{if .Active}}ok{{else}}muted{{end}}">{{if .Active}}yes{{else}}no{{end}}</span></td>
+        <td class="right">
+          <form method="post" action="/calendar/schedules/{{.ID}}/delete" style="display:inline">
+            <button class="btn tiny danger" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {{else}}
+      <tr><td colspan="6" class="empty">No work schedules configured.</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+  </div>
+  <div class="card-pad">
+    <form method="post" action="/calendar/schedules" class="form-grid">
+      <label class="field-wide">Name <input class="input" name="name" placeholder="Standard (Mon-Fri)" required></label>
+      <div class="field-wide field-days">Working days
+        <div class="weekday-picker">
+          <label class="row" style="gap:4px"><input type="checkbox" name="work_days" value="1" checked> Mon</label>
+          <label class="row" style="gap:4px"><input type="checkbox" name="work_days" value="2" checked> Tue</label>
+          <label class="row" style="gap:4px"><input type="checkbox" name="work_days" value="3" checked> Wed</label>
+          <label class="row" style="gap:4px"><input type="checkbox" name="work_days" value="4" checked> Thu</label>
+          <label class="row" style="gap:4px"><input type="checkbox" name="work_days" value="5" checked> Fri</label>
+          <label class="row" style="gap:4px"><input type="checkbox" name="work_days" value="6"> Sat</label>
+          <label class="row" style="gap:4px"><input type="checkbox" name="work_days" value="7"> Sun</label>
+        </div>
+      </div>
+      <label>Hours/day <input class="input" type="number" step="0.25" min="0.25" max="24" name="hours_per_day" value="8" required></label>
+      <label class="check-row"><input type="checkbox" name="is_default"> Organization default</label>
+      <label class="check-row"><input type="checkbox" name="active" checked> Active</label>
+      <div class="form-actions"><button class="btn primary" type="submit">Add schedule</button></div>
+    </form>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Employee schedule assignments</h2></div>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Employee</th><th>Department</th><th>Schedule</th><th></th></tr></thead>
+    <tbody>
+    {{range .CalendarEmployees}}
+      {{$emp := .}}
+      <tr>
+        <td class="strong cell-name">{{.Name}} <span class="muted small">{{.Code}}</span></td>
+        <td class="muted cell-name">{{.Department}}</td>
+        <td>
+          <form method="post" action="/calendar/employees/{{.ID}}/schedule" class="assign-form">
+            <select class="input assign-select" name="work_schedule_id">
+              <option value="0" {{if eq $emp.WorkScheduleID 0}}selected{{end}}>Use organization default</option>
+              {{range $.CalendarSchedules}}
+                <option value="{{.ID}}" {{if eq .ID $emp.WorkScheduleID}}selected{{end}}>{{.Name}}</option>
+              {{end}}
+            </select>
+            <button class="btn tiny" type="submit">Assign</button>
+          </form>
+        </td>
+      </tr>
+    {{else}}
+      <tr><td colspan="4" class="empty">No employees.</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+  </div>
+</section>
+{{end}}

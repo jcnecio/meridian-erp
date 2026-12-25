@@ -37,6 +37,10 @@ func OpenPostgres(ctx context.Context, url string, seed bool) (*Postgres, error)
 			pool.Close()
 			return nil, fmt.Errorf("seed: %w", err)
 		}
+		if err := p.seedPayroll(ctx); err != nil {
+			pool.Close()
+			return nil, fmt.Errorf("seed payroll: %w", err)
+		}
 	}
 	return p, nil
 }

@@ -24,7 +24,7 @@ func (s *Server) documents(w http.ResponseWriter, r *http.Request) {
 	}
 	s.tmpl.render(w, "documents", viewData{
 		Title: "Documents", Active: "documents", Backend: s.backend,
-		BlobBackend: s.blobBackend, Attachments: attachments,
+		BlobBackend: s.blobBackend, Attachments: attachments, EnabledModules: s.modules,
 	})
 }
 

@@ -1,6 +1,6 @@
 # Meridian ERP
 
-A simple, complete design for a full ERP suite — plus a clickable mockup and a
+A simple, complete design for a full ERP suite -- plus a clickable mockup and a
 runnable scaffold.
 
 Built with **Go**, **htmx**, **PostgreSQL** and **S3/MinIO** for uploads,
@@ -9,7 +9,7 @@ packaged with **Docker** and **Kubernetes**.
 | Deliverable | Where | What it is |
 | --- | --- | --- |
 | Design | [`docs/`](docs/) | Architecture, modules, data model, roadmap, deployment |
-| Mockup | [`mockup/index.html`](mockup/index.html) | Standalone clickable UI — open it in a browser |
+| Mockup | [`mockup/index.html`](mockup/index.html) | Standalone clickable UI -- open it in a browser |
 | Scaffold | [`app/`](app/) | Working Go + htmx + PostgreSQL app, containerized |
 
 ## Screenshots
@@ -32,27 +32,49 @@ packaged with **Docker** and **Kubernetes**.
 ### People
 ![People](docs/screenshots/people.png)
 
+### Attendance (PH)
+![Attendance PH](docs/screenshots/attendance-ph.png)
+
+### Holidays & schedules (PH)
+![Holidays and schedules PH](docs/screenshots/calendar-ph.png)
+
+### Payroll (PH SME)
+![Payroll PH](docs/screenshots/payroll-ph.png)
+
+### Payroll run (PH statutory deductions)
+![Payroll PH run](docs/screenshots/payroll-ph-run.png)
+
 ### Documents
 ![Documents](docs/screenshots/documents.png)
 
 ## The suite at a glance
 
 ```text
-Foundation · Sales · Inventory · Purchasing · Finance · People · Reporting
+Foundation | Sales | Inventory | Purchasing | Finance | Documents | HRIS (People | Attendance | Holidays & schedules | Payroll PH)
 ```
 
-- **Sales** — customers, quotes, orders, fulfilment, invoices
-- **Inventory** — items, warehouses, stock ledger, counts, reorder points
-- **Purchasing** — suppliers, requisitions, purchase orders, goods receipts
-- **Finance** — AR/AP, double-entry ledger, payments, statements, reports
-- **People** — directory, leave, timesheets, payroll export
-- **Reporting** — cross-module dashboards, saved views, exports
-- **Documents** — uploads stored in S3/MinIO, metadata in PostgreSQL
+- **Sales** -- customers, quotes, orders, fulfilment, invoices
+- **Inventory** -- items, warehouses, stock ledger, counts, reorder points
+- **Purchasing** -- suppliers, requisitions, purchase orders, goods receipts
+- **Finance** -- AR/AP, double-entry ledger, payments, statements, reports
+- **HRIS / People** -- employee directory, leave, timesheets
+- **HRIS / Attendance** -- per pay-period attendance sheet (scheduled days, paid holiday, days worked in days + hours, 8h = 1 day) with calendar-driven defaults; used by payroll computation
+- **HRIS / Holidays & schedules** -- holiday calendar (regular / special non-working / special working) and work schedules (Mon-Sun checkboxes) driving attendance defaults
+- **HRIS / Payroll (PH SME)** -- PH employee master, semi-monthly pay periods, payroll runs, payslips, SSS/PhilHealth/Pag-IBIG/BIR withholding (versioned rules), attendance + allowance-aware gross, finalize/lock, export CSV, employer remittance totals
+- **Reporting** -- cross-module dashboards, saved views, exports
+- **Documents** -- uploads stored in S3/MinIO, metadata in PostgreSQL
 
 The scaffold implements the vertical slice end to end: dashboard, customer
 create/search, sales orders, live stock adjustments with a movement ledger,
-suppliers, invoices, the employee directory, and a document store with uploads
-to S3/MinIO (filesystem fallback for no-Docker runs).
+suppliers, invoices, the employee directory, a PH SME payroll slice (pay periods,
+draft/finalize runs, payslips with SSS/PhilHealth/Pag-IBIG/BIR withholding), and a
+document store with uploads to S3/MinIO (filesystem fallback for no-Docker runs).
+
+## Configuration (relevant)
+
+- `ERP_MODULES` -- comma-separated enabled modules (default includes `attendance,payroll_ph`). Omit modules to hide/disable features per client (e.g. remove `payroll_ph` or `attendance`).
+- `ERP_CURRENCY` -- currency code for display formatting (default `PHP`). Supported symbols: `PHP` (`₱`), `USD` (`$`), `JPY` (`JPY`), `EUR` (`EUR`), `GBP` (`GBP`); unknown codes render as `CODE `.
+- `ERP_CURRENCY_SYMBOL` -- optional explicit symbol override (e.g. `₱`, `$`, `JPY`).
 
 ## Try it
 
@@ -71,7 +93,7 @@ a row.
 ```bash
 cd app
 go run ./cmd/erp
-# → http://localhost:8080
+# http://localhost:8080
 ```
 
 Uses an in-memory store seeded with demo data. Same handlers and templates as
@@ -83,8 +105,8 @@ unless `S3_*` is configured.
 ```bash
 cd app
 docker compose up --build -d
-# → http://localhost:8080        (app)
-# → http://localhost:9001        (MinIO console: erp / erp-secret)
+# http://localhost:8080        (app)
+# http://localhost:9001        (MinIO console: erp / erp-secret)
 ```
 
 Migrations, seed data and the `erp-uploads` bucket are created automatically.
@@ -106,26 +128,26 @@ replicas and CPU-based autoscaling. See
 
 ```text
 erp/
-├── docs/
-│   ├── 01-architecture.md    modular monolith, request flow, scaling
-│   ├── 02-modules.md         module scope, cross-module flows, build order
-│   ├── 03-data-model.md      ERD, tables, conventions, migrations
-│   ├── 04-roadmap.md         phases, MVP cut line, risks
-│   └── 05-deployment.md      config, Docker, Kubernetes, backups
-├── mockup/
-│   └── index.html            self-contained clickable UI
-└── app/
-    ├── cmd/erp/main.go       config → store → web → graceful shutdown
-    ├── internal/
-    │   ├── config/           environment configuration
-    │   ├── domain/           entities, money conventions
-    │   ├── blob/             S3/MinIO + filesystem object storage
-    │   ├── store/            Store interface, Memory + Postgres, migrations
-    │   └── web/              router, handlers, templates, static assets
-    ├── deploy/k8s/           Kustomize manifests
-    ├── Dockerfile            multi-stage, non-root runtime
-    ├── docker-compose.yml    app + PostgreSQL 17
-    └── Makefile              run, test, build, compose targets
++-- docs/
+|   +-- 01-architecture.md    modular monolith, request flow, scaling
+|   +-- 02-modules.md         module scope, cross-module flows, build order
+|   +-- 03-data-model.md      ERD, tables, conventions, migrations
+|   +-- 04-roadmap.md         phases, MVP cut line, risks
+|   +-- 05-deployment.md      config, Docker, Kubernetes, backups
++-- mockup/
+|   +-- index.html            self-contained clickable UI
++-- app/
+    +-- cmd/erp/main.go       config, store, web, graceful shutdown
+    +-- internal/
+    |   +-- config/           environment configuration
+    |   +-- domain/           entities, money conventions
+    |   +-- blob/             S3/MinIO + filesystem object storage
+    |   +-- store/            Store interface, Memory + Postgres, migrations
+    |   +-- web/              router, handlers, templates, static assets
+    +-- deploy/k8s/           Kustomize manifests
+    +-- Dockerfile            multi-stage, non-root runtime
+    +-- docker-compose.yml    app + PostgreSQL 17
+    +-- Makefile              run, test, build, compose targets
 ```
 
 ## How it works
@@ -168,8 +190,8 @@ make compose-down
 ## Next steps
 
 The roadmap ([docs/04-roadmap.md](docs/04-roadmap.md)) sequences the work:
-foundation (auth, tenancy, RBAC, audit) → inventory ledger → sales →
-finance → purchasing → people → reporting. The fastest useful MVP is:
+foundation (auth, tenancy, RBAC, audit), inventory ledger, sales,
+finance, purchasing, people, reporting. The fastest useful MVP is:
 
-> log in → create an item → receive stock → quote/order → ship → invoice →
+> log in, create an item, receive stock, quote/order, ship, invoice,
 > see revenue and stock on the dashboard.

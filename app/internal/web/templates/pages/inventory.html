@@ -3,7 +3,7 @@
   <div class="card-head">
     <h2>Stock on hand</h2>
     <div class="row">
-      <input class="input" type="search" name="q" placeholder="Search items or SKU…"
+      <input class="input" type="search" name="q" placeholder="Search items or SKU..."
              hx-get="/inventory/items" hx-trigger="input changed delay:300ms"
              hx-target="#items-table" hx-swap="outerHTML">
     </div>
@@ -38,7 +38,7 @@
     <p>Every change writes an immutable <code>stock_movements</code> row and updates
       the item's <code>on_hand</code> balance in the same transaction. The ledger is the
       source of truth for audits and cycle counts.</p>
-    <p class="muted">Try the +10 / −1 buttons above to see htmx update the table in place.</p>
+    <p class="muted">Try the +10 / -1 buttons above to see htmx update the table in place.</p>
   </article>
 </section>
 {{end}}

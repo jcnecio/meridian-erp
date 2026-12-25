@@ -1,8 +1,8 @@
-# 01 · Architecture
+# 01 | Architecture
 
 Meridian is designed as a **modular monolith**: one Go binary, one PostgreSQL
 database, clear internal boundaries. ERP workloads are dominated by transactional
-CRUD, reporting and integration — this shape is cheaper to build, run and reason
+CRUD, reporting and integration -- this shape is cheaper to build, run and reason
 about than a fleet of microservices, while keeping module seams clean enough to
 extract services later if a real constraint appears.
 
@@ -22,20 +22,20 @@ databases, plugin SDK.
 ## System shape
 
 ```text
-                        ┌────────────────────────────────────────────┐
-   Browser              │               Go binary (erp)              │
-┌──────────┐  HTML/htmx  │  ┌────────┐   ┌──────────┐   ┌────────┐    │
-│  htmx    │◄───────────►│  │  web   │──►│ domain / │──►│ store  │    │
-│ templates│             │  │handlers│   │ services │   │interface│   │
-└──────────┘             │  └───┬────┘   └──────────┘   └───┬────┘    │
-                          │      │ blob.Store               │ pgx     │
-                          │      ▼                          ▼         │
-                          └──────┼──────────────────────────┼─────────┘
-                                 │                          │
-                    ┌────────────▼──────────┐    ┌──────────▼─────────┐
-                    │ S3 / MinIO (uploads)  │    │     PostgreSQL     │
-                    │ file bytes            │    │ schema + ledgers   │
-                    └───────────────────────┘    └────────────────────┘
+                        +--------------------------------------------+
+   Browser              |               Go binary (erp)              |
++----------+  HTML/htmx  |  +--------+   +----------+   +--------+    |
+|  htmx    |<---------- to |  |  web   |- to | domain / |- to | store  |    |
+| templates|             |  |handlers|   | services |   |interface|   |
++----------+             |  +---+----+   +----------+   +---+----+    |
+                          |      | blob.Store               | pgx     |
+                          |      v                          v         |
+                          +------+--------------------------+---------+
+                                 |                          |
+                    +------------v----------+    +----------v---------+
+                    | S3 / MinIO (uploads)  |    |     PostgreSQL     |
+                    | file bytes            |    | schema + ledgers   |
+                    +-----------------------+    +--------------------+
 ```
 
 - **Server-rendered UI.** Every page is HTML produced by `html/template`. htmx
@@ -48,7 +48,7 @@ databases, plugin SDK.
   No handler imports a database driver directly.
 - **Object storage boundary.** Uploads go through `blob.Store`: S3/MinIO in
   Compose and production, a local directory for dependency-free runs. The
-  browser never talks to MinIO directly — downloads are streamed through the
+  browser never talks to MinIO directly -- downloads are streamed through the
   app, so bucket credentials stay server-side.
 - **PostgreSQL is the system of record.** Money, stock and documents live in
   relational tables with constraints. Reporting reads the same database.
@@ -68,7 +68,7 @@ global mutable state beyond the store and template cache.
 ## Module boundaries
 
 ```text
-cmd/erp          process wiring: config → store → web → graceful shutdown
+cmd/erp          process wiring: config to store to web to graceful shutdown
 internal/config  environment configuration
 internal/domain  shared entities and money conventions
 internal/store   persistence interface, Postgres + Memory implementations,
@@ -99,7 +99,7 @@ transaction (e.g. goods receipt writes stock **and** a PO status change).
 
 ## Concurrency & consistency
 
-- Stock adjustments: one transaction; `update items … returning` then insert the
+- Stock adjustments: one transaction; `update items ... returning` then insert the
   movement, so the ledger and balance cannot diverge.
 - Document numbering: a per-type sequence inside the same transaction as the
   insert (planned; the scaffold uses readable seed numbers).
@@ -107,18 +107,18 @@ transaction (e.g. goods receipt writes stock **and** a PO status change).
   a PostgreSQL advisory lock so replicas cannot race.
 - Demo seeding: same advisory-lock pattern, idempotent by design.
 
-## Security model (v1 → later)
+## Security model (v1 to later)
 
 Planned layers, in order:
 
-1. **Session auth** — signed HTTP-only cookie, argon2id password hashes.
-2. **RBAC** — roles map to permissions (`sales.order.create`,
-   `finance.invoice.approve`, …); handlers check permissions, templates hide
+1. **Session auth** -- signed HTTP-only cookie, argon2id password hashes.
+2. **RBAC** -- roles map to permissions (`sales.order.create`,
+   `finance.invoice.approve`, ...); handlers check permissions, templates hide
    actions.
-3. **CSRF** — token in forms and `hx-headers`.
-4. **Tenancy** — `org_id` on every business table; scope every query. Row-level
+3. **CSRF** -- token in forms and `hx-headers`.
+4. **Tenancy** -- `org_id` on every business table; scope every query. Row-level
    security is the backstop once the schema stabilises.
-5. **Audit** — who changed what, with before/after diffs for sensitive records.
+5. **Audit** -- who changed what, with before/after diffs for sensitive records.
 
 The scaffold intentionally ships none of this yet so the domain stays readable;
 the schema and handler seams are ready for it.
@@ -142,7 +142,7 @@ single-digit MB RSS footprint.
 
 1. **Vertical first.** PostgreSQL and a 2-replica Deployment go far.
 2. **Read replicas** for reporting; keep writes on the primary.
-3. **Background workers** for exports, emails and integrations — same binary,
+3. **Background workers** for exports, emails and integrations -- same binary,
    `erp worker` subcommand.
 4. **Cache** hot reference data (items, price lists) with short TTLs.
 5. **Extract a service** only when a module has a genuinely different scaling or

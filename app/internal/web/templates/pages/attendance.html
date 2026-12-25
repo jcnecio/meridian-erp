@@ -1,0 +1,140 @@
+{{define "content"}}
+<section class="card note">
+  <h2>Attendance (per pay period)</h2>
+  <p class="muted">Attendance is set per pay period from work schedules and holidays. Payroll pays basic pay for days worked plus paid holidays, divided by scheduled days. Saving pins the numbers; Reset restores the calendar defaults.</p>
+  {{if .AttendanceBreakdown}}
+  <p class="muted small" style="margin:0">
+    {{.AttendanceSchedule}}
+    Default scheduled {{daysHours .AttendanceBreakdown.ScheduledDays}}, paid holiday {{daysHours .AttendanceBreakdown.PaidNotWorkedDays}} (payable {{daysHours .AttendanceBreakdown.WorkDays}}).
+  </p>
+  {{end}}
+  {{if .AttendanceCalendar}}
+  <div class="cal-section">
+    <div class="cal-head">
+      <h3 class="cal-title">Pay period calendar{{if .AttendancePeriodLabel}}: {{.AttendancePeriodLabel}}{{end}}</h3>
+      <div class="cal-legend" aria-label="Calendar legend">
+        <span class="cal-legend-item"><span class="cal-swatch cal-swatch--work"></span>Scheduled work day</span>
+        <span class="cal-legend-item"><span class="cal-swatch cal-swatch--rest"></span>Rest day</span>
+        <span class="cal-legend-item"><span class="cal-swatch cal-swatch--paid"></span>Paid holiday</span>
+        <span class="cal-legend-item"><span class="cal-swatch cal-swatch--unpaid"></span>Unpaid holiday</span>
+        <span class="cal-legend-item"><span class="cal-swatch cal-swatch--special"></span>Special working</span>
+        <span class="cal-legend-item"><span class="cal-swatch cal-swatch--in-period"></span>In pay period</span>
+        <span class="cal-legend-item"><span class="cal-swatch cal-swatch--out-period"></span>Outside pay period</span>
+      </div>
+    </div>
+    <div class="cal-months">
+      {{range .AttendanceCalendar}}
+      <div class="cal-month">
+        <p class="cal-month-title">{{.Label}}</p>
+        <div class="cal-grid">
+          <span class="cal-dow">Mon</span><span class="cal-dow">Tue</span><span class="cal-dow">Wed</span><span class="cal-dow">Thu</span><span class="cal-dow">Fri</span><span class="cal-dow">Sat</span><span class="cal-dow">Sun</span>
+          {{range .Weeks}}{{range .}}
+            {{if .Pad}}<span class="cal-cell cal-cell--pad"></span>
+            {{else}}
+              {{$periodClass := "out-period"}}{{if .InPeriod}}{{$periodClass = "in-period"}}{{end}}
+              {{if eq .DayType "special_working"}}<span class="cal-cell cal-cell--special {{$periodClass}}" title="{{date .Date}}"><span class="cal-daynum">{{.Day}}</span>{{if .HolidayName}}<span class="cal-holiday">{{.HolidayName}}</span>{{end}}<span class="cal-status">{{.Status}}</span></span>
+              {{else if .PaidNotWorked}}<span class="cal-cell cal-cell--paid {{$periodClass}}" title="{{date .Date}}"><span class="cal-daynum">{{.Day}}</span>{{if .HolidayName}}<span class="cal-holiday">{{.HolidayName}}</span>{{end}}<span class="cal-status">{{.Status}}</span></span>
+              {{else if .HolidayName}}<span class="cal-cell cal-cell--unpaid {{$periodClass}}" title="{{date .Date}}"><span class="cal-daynum">{{.Day}}</span><span class="cal-holiday">{{.HolidayName}}</span><span class="cal-status">{{.Status}}</span></span>
+              {{else if not .Scheduled}}<span class="cal-cell cal-cell--rest {{$periodClass}}" title="{{date .Date}}"><span class="cal-daynum">{{.Day}}</span></span>
+              {{else}}<span class="cal-cell {{$periodClass}}" title="{{date .Date}}"><span class="cal-daynum">{{.Day}}</span></span>
+              {{end}}
+            {{end}}
+          {{end}}{{end}}
+        </div>
+      </div>
+      {{end}}
+    </div>
+    <p class="muted small cal-note">The calendar shows the full month; highlighted days are the selected pay period. Shading uses the organization default schedule. Holidays on rest days have no effect on pay.</p>
+  </div>
+  {{end}}
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Attendance sheet</h2>
+    <form method="get" action="/attendance" class="row">
+      <label class="sr-only" for="period">Period</label>
+      <select class="input" id="period" name="period" onchange="this.form.submit()">
+        {{range .PayPeriods}}
+          <option value="{{.ID}}" {{if eq $.SelectedPeriodID .ID}}selected{{end}}>{{.Code}} ({{.Frequency}})</option>
+        {{end}}
+      </select>
+      <noscript><button class="btn" type="submit">Load</button></noscript>
+    </form>
+  </div>
+
+  {{if .Attendance}}
+  <form method="post" action="/attendance">
+    <input type="hidden" name="period_id" value="{{.SelectedPeriodID}}">
+    <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Schedule</th>
+          <th class="num">Scheduled days</th>
+          <th class="num">Paid holiday</th>
+          <th class="num">Days worked</th>
+          <th class="num">Unpaid days</th>
+          <th class="num">Paid / scheduled</th>
+          <th>Source</th>
+        </tr>
+      </thead>
+      <tbody>
+      {{range .Attendance}}
+        <tr>
+          <td>
+            <span class="strong">{{.EmployeeName}}</span>
+            <div class="muted small">{{.EmployeeCode}}</div>
+            <input type="hidden" name="employee_id" value="{{.EmployeeID}}">
+          </td>
+          <td class="muted small sched-cell">{{index $.AttendanceSchedules .EmployeeID}}</td>
+          <td class="num">
+            <div class="days-hours">
+              <input class="input" type="number" step="1" min="0" max="366" name="scheduled_days_{{.EmployeeID}}" value="{{wholeDays .ScheduledDays}}">
+              <span class="muted small">d</span>
+              <input class="input" type="number" step="1" min="0" max="7" name="scheduled_hours_{{.EmployeeID}}" value="{{remHours .ScheduledDays}}">
+              <span class="muted small">h</span>
+            </div>
+          </td>
+          <td class="num">
+            <div class="days-hours">
+              <input class="input" type="number" step="1" min="0" max="366" name="paid_not_worked_days_{{.EmployeeID}}" value="{{wholeDays .PaidNotWorkedDays}}">
+              <span class="muted small">d</span>
+              <input class="input" type="number" step="1" min="0" max="7" name="paid_not_worked_hours_{{.EmployeeID}}" value="{{remHours .PaidNotWorkedDays}}">
+              <span class="muted small">h</span>
+            </div>
+          </td>
+          <td class="num">
+            <div class="days-hours">
+              <input class="input" type="number" step="1" min="0" max="366" name="worked_days_{{.EmployeeID}}" value="{{wholeDays .WorkedDays}}">
+              <span class="muted small">d</span>
+              <input class="input" type="number" step="1" min="0" max="7" name="worked_hours_{{.EmployeeID}}" value="{{remHours .WorkedDays}}">
+              <span class="muted small">h</span>
+            </div>
+          </td>
+          <td class="num muted">{{daysHours (minusf .ScheduledDays .WorkedDays)}}</td>
+          <td class="num strong">{{daysHours .DaysWorked}} / {{daysHours .WorkDays}}</td>
+          <td class="source-cell">
+            {{if .Pinned}}
+              <span class="badge info">{{if eq .Source "legacy"}}legacy{{else}}Pinned{{end}}</span>
+              <button class="btn tiny ghost" type="submit" formaction="/attendance/reset" formmethod="post" name="reset_employee_id" value="{{.EmployeeID}}">Reset</button>
+            {{else}}
+              <span class="badge muted">Calendar default</span>
+            {{end}}
+          </td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+    </div>
+    <div class="card-pad row" style="justify-content:space-between;align-items:center;padding-top:16px">
+      <p class="muted small" style="margin:0">Hours convert at 8 hours/day. Payable days = days worked + paid holidays; unpaid days include absences and unpaid holidays.</p>
+      <button class="btn primary" type="submit">Save attendance</button>
+    </div>
+  </form>
+  {{else}}
+  <p class="empty">No pay period/active employees found. Create a pay period first.</p>
+  {{end}}
+</section>
+{{end}}

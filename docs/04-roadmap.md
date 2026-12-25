@@ -1,9 +1,9 @@
-# 04 · Roadmap
+# 04 | Roadmap
 
-Indicative plan for a small team (2–3 engineers). Durations are working weeks,
+Indicative plan for a small team (2-3 engineers). Durations are working weeks,
 not calendar promises; they shrink or grow with how much you borrow versus build.
 
-## Phase 0 — Scaffold (done)
+## Phase 0 -- Scaffold (done)
 
 - [x] Design docs, clickable mockup, Go + htmx + PostgreSQL scaffold
 - [x] In-memory demo store and seeded PostgreSQL store
@@ -15,7 +15,7 @@ not calendar promises; they shrink or grow with how much you borrow versus build
 Acceptance: `go test ./...` and `go run ./cmd/erp` work with no database;
 `docker compose up` serves the same app against PostgreSQL.
 
-## Phase 1 — Foundation (≈3 weeks)
+## Phase 1 -- Foundation (~=3 weeks)
 
 - Users, sessions, argon2id passwords, login/logout
 - Organizations and `org_id` scoping on all business tables
@@ -28,7 +28,7 @@ Acceptance: `go test ./...` and `go run ./cmd/erp` work with no database;
 Acceptance: two roles see different actions; every write is attributable and
 tenant-scoped; no endpoint works without a session except health checks.
 
-## Phase 2 — Inventory ledger (≈4 weeks)
+## Phase 2 -- Inventory ledger (~=4 weeks)
 
 - Warehouses and per-warehouse stock levels
 - Stock transfers, counts and adjustments with reason codes
@@ -39,7 +39,7 @@ tenant-scoped; no endpoint works without a session except health checks.
 Acceptance: balance always equals the sum of movements; concurrent adjustments
 never lose updates; counts post adjustment movements.
 
-## Phase 3 — Sales order-to-cash (≈5 weeks)
+## Phase 3 -- Sales order-to-cash (~=5 weeks)
 
 - Quotes with lines, discounts and tax snapshots
 - Sales orders and status workflow
@@ -50,19 +50,19 @@ never lose updates; counts post adjustment movements.
 Acceptance: a quote can be converted to an order, shipped, invoiced and paid
 without manual data entry; stock and AR reconcile.
 
-## Phase 4 — Finance (≈6 weeks)
+## Phase 4 -- Finance (~=6 weeks)
 
 - Chart of accounts and double-entry journal
 - Posting rules for sales, purchases, stock and payroll
 - AR: payments, allocations, aging; AP: vendor bills, payment runs
-- Three-way match (PO ↔ receipt ↔ bill)
+- Three-way match (PO to receipt to bill)
 - Bank accounts and statement import
 - Trial balance, P&L, balance sheet, cash flow; period close and lock
 
 Acceptance: every document posts balanced entries; statements reconcile to the
 ledger; closing a period blocks back-dated postings.
 
-## Phase 5 — Purchasing (≈4 weeks)
+## Phase 5 -- Purchasing (~=4 weeks)
 
 - Requisitions and approval thresholds
 - Purchase orders with price snapshots and expected dates
@@ -73,7 +73,7 @@ ledger; closing a period blocks back-dated postings.
 Acceptance: procured stock arrives through receipts, bills match within
 tolerance, and AP payments close the loop.
 
-## Phase 6 — People (≈4 weeks)
+## Phase 6 -- People (~=4 weeks)
 
 - Employee records, departments, positions, org chart
 - Leave types, balances, requests and approvals
@@ -83,7 +83,7 @@ tolerance, and AP payments close the loop.
 Acceptance: a leave request changes balances and appears in the calendar;
 payroll export balances to the GL.
 
-## Phase 7 — Reporting, API & integrations (≈4 weeks)
+## Phase 7 -- Reporting, API & integrations (~=4 weeks)
 
 - Saved report views, filters, CSV export
 - Scheduled reports (email) via a worker subcommand
@@ -94,7 +94,7 @@ payroll export balances to the GL.
 Acceptance: an external tool can read orders and stock with a token; a weekly
 report arrives by email.
 
-## Phase 8 — Hardening (continuous)
+## Phase 8 -- Hardening (continuous)
 
 - Backups, PITR and restore drills
 - Load tests on hot paths (order entry, stock adjust, invoice list)
@@ -106,7 +106,7 @@ report arrives by email.
 
 If you need value fastest, ship **Phase 1 + 2 + 3 + basic AR invoicing**:
 
-> log in → create item → receive/adjust stock → quote/order → ship → invoice →
+> log in to create item to receive/adjust stock to quote/order to ship to invoice  to 
 > see revenue and stock on a dashboard.
 
 That is a usable light ERP for a small distributor. Finance proper, purchasing
@@ -118,7 +118,7 @@ workflow and HR can follow.
 - Multi-entity consolidation and multi-currency revaluation (model is ready;
   implementation is later)
 - Full CRM, marketing automation, e-commerce storefront
-- Mobile apps — the responsive web UI is the mobile experience
+- Mobile apps -- the responsive web UI is the mobile experience
 - Microservices, event streaming, CQRS
 
 ## Risks

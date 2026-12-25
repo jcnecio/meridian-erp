@@ -1,4 +1,4 @@
-# 05 · Deployment
+# 05 | Deployment
 
 The same binary runs in three modes:
 
@@ -63,18 +63,18 @@ docker run --rm -p 8080:8080 -e DATABASE_URL=... meridian/erp:dev
 
 Health endpoints:
 
-- `GET /healthz` — process is up (liveness)
-- `GET /readyz` — database reachable (readiness)
+- `GET /healthz` -- process is up (liveness)
+- `GET /readyz` -- database reachable (readiness)
 
 ## Docker Compose
 
 `app/docker-compose.yml` starts PostgreSQL 17, MinIO and the app, gated on
 health checks:
 
-- **app** — <http://localhost:8080>
-- **MinIO console** — <http://localhost:9001> (`erp` / `erp-secret`), bucket
+- **app** -- <http://localhost:8080>
+- **MinIO console** -- <http://localhost:9001> (`erp` / `erp-secret`), bucket
   `erp-uploads`
-- **PostgreSQL** — `localhost:5432` (`erp` / `erp`)
+- **PostgreSQL** -- `localhost:5432` (`erp` / `erp`)
 
 A one-shot `minio-init` container creates the bucket; the app also creates it if
 missing. Migrations and seeding run automatically on boot.
@@ -89,7 +89,7 @@ docker compose down -v       # wipe both volumes
 ```
 
 Uploads from the Documents page appear in the MinIO console under
-`erp-uploads/documents/…`.
+`erp-uploads/documents/...`.
 
 ## Kubernetes
 
@@ -99,10 +99,10 @@ Manifests live in `app/deploy/k8s/` and are plain YAML assembled with Kustomize:
 | --- | --- |
 | `namespace.yaml` | `erp` namespace |
 | `configmap.yaml` | `ERP_ADDR`, `ERP_SEED` |
-| `secret.yaml` | `DATABASE_URL` (demo credentials — replace) |
+| `secret.yaml` | `DATABASE_URL` (demo credentials -- replace) |
 | `postgres.yaml` | Single-instance StatefulSet + headless Service + 5Gi PVC |
 | `app.yaml` | 2-replica Deployment + Service, probes, hardened security context |
-| `hpa.yaml` | CPU-based autoscaling, 2–6 replicas |
+| `hpa.yaml` | CPU-based autoscaling, 2-6 replicas |
 | `ingress.yaml` | nginx ingress, TLS host placeholder |
 
 ```bash
@@ -120,7 +120,7 @@ Production notes:
 - Replace the demo PostgreSQL with a managed service and update `DATABASE_URL`.
   Keep `postgres.yaml` for local clusters only.
 - Set the `S3_*` variables in the secret to use real object storage. Without
-  them, uploads go to the `/data` emptyDir and vanish with the pod — fine for a
+  them, uploads go to the `/data` emptyDir and vanish with the pod -- fine for a
   demo, not for production. Point the bucket at S3/R2/GCS-S3 and leave
   `S3_USE_PATH_STYLE=false` unless the provider requires path-style.
 - Put credentials in External Secrets / Sealed Secrets, not in git.
@@ -165,7 +165,7 @@ failures and replication lag.
 
 ```bash
 cd app
-go run ./cmd/erp                    # in-memory DB, uploads → ./data
+go run ./cmd/erp                    # in-memory DB, uploads to ./data
 go test ./...                       # store, blob + handler tests
 make compose-up                     # Postgres + MinIO
 ```

@@ -14,24 +14,39 @@ import (
 // Memory is an in-process Store used for demos and tests. It is safe for
 // concurrent use and can be seeded with realistic sample data.
 type Memory struct {
-	mu           sync.RWMutex
-	customers    []domain.Customer
-	suppliers    []domain.Supplier
-	items        []domain.Item
-	orders       []domain.SalesOrder
-	invoices     []domain.Invoice
-	employees    []domain.Employee
-	movements    []domain.StockMovement
-	attachments  []domain.Attachment
-	nextCustID   int64
-	nextMoveID   int64
-	nextAttachID int64
+	mu                 sync.RWMutex
+	customers          []domain.Customer
+	suppliers          []domain.Supplier
+	items              []domain.Item
+	orders             []domain.SalesOrder
+	invoices           []domain.Invoice
+	employees          []domain.Employee
+	movements          []domain.StockMovement
+	attachments        []domain.Attachment
+	employeesPH        []domain.EmployeePH
+	payPeriods         []domain.PayPeriod
+	payrollRuns        []domain.PayrollRun
+	payslips           []domain.Payslip
+	attendance         []domain.AttendanceRecord
+	holidays           []domain.Holiday
+	workSchedules      []domain.WorkSchedule
+	nextCustID         int64
+	nextMoveID         int64
+	nextAttachID       int64
+	nextEmployeePHID   int64
+	nextPayPeriodID    int64
+	nextPayrollRunID   int64
+	nextPayslipID      int64
+	nextAttendanceID   int64
+	nextHolidayID      int64
+	nextWorkScheduleID int64
 }
 
 func NewMemory(seed bool) *Memory {
-	m := &Memory{nextCustID: 1, nextMoveID: 1, nextAttachID: 1}
+	m := &Memory{nextCustID: 1, nextMoveID: 1, nextAttachID: 1, nextEmployeePHID: 1, nextPayPeriodID: 1, nextPayrollRunID: 1, nextPayslipID: 1, nextAttendanceID: 1, nextHolidayID: 1, nextWorkScheduleID: 1}
 	if seed {
 		m.seed()
+		m.seedPayroll()
 	}
 	return m
 }

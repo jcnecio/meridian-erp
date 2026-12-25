@@ -69,7 +69,7 @@ func main() {
 		log.Info("using filesystem blob store", "dir", cfg.DataDir)
 	}
 
-	srv, err := web.New(st, blobs, log, backend, blobBackend)
+	srv, err := web.New(st, blobs, log, backend, blobBackend, cfg.Modules, cfg.Currency.Symbol)
 	if err != nil {
 		log.Error("build server", "err", err)
 		os.Exit(1)

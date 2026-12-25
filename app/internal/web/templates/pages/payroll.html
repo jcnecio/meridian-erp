@@ -1,0 +1,110 @@
+{{define "content"}}
+<section class="card note">
+  <h2>Philippines SME payroll</h2>
+  <p class="muted">Semi-monthly payroll with SSS, PhilHealth, Pag-IBIG, and BIR withholding (versioned rules). Compute a draft run, review payslips, then finalize to lock.</p>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head"><h2>Pay periods</h2></div>
+    <table class="table">
+      <thead><tr><th>Code</th><th>Start</th><th>End</th><th>Pay date</th><th>Freq</th><th></th></tr></thead>
+      <tbody>
+      {{range .PayPeriods}}
+        <tr>
+          <td class="strong">{{.Code}}</td>
+          <td class="muted">{{date .StartDate}}</td>
+          <td class="muted">{{date .EndDate}}</td>
+          <td class="muted">{{date .PayDate}}</td>
+          <td><span class="badge muted">{{.Frequency}}</span></td>
+          <td class="right">
+            {{if index $.PeriodsWithRuns .ID}}
+              <span class="muted small" title="Delete draft runs for this period first; finalized runs cannot be deleted">In use</span>
+            {{else}}
+              <form method="post" action="/payroll/periods/{{.ID}}/delete" style="display:inline" onsubmit="return confirm('Delete pay period {{.Code}}? Attendance records for this period will also be removed. This cannot be undone.');">
+                <button class="btn tiny danger" type="submit">Delete</button>
+              </form>
+            {{end}}
+          </td>
+        </tr>
+      {{else}}
+        <tr><td colspan="6" class="empty">No pay periods yet.</td></tr>
+      {{end}}
+      </tbody>
+    </table>
+    <div class="card-pad">
+      <form method="post" action="/payroll/periods" class="form-grid">
+        <label>Code <input class="input" name="code" placeholder="2027-01-A" required></label>
+        <label>Frequency
+          <select class="input" name="frequency"><option value="semi-monthly">semi-monthly</option><option value="monthly">monthly</option></select>
+        </label>
+        <label>Start <input class="input" type="date" name="start_date" required></label>
+        <label>End <input class="input" type="date" name="end_date" required></label>
+        <label>Pay date <input class="input" type="date" name="pay_date" required></label>
+        <div class="form-actions"><button class="btn primary" type="submit">Add period</button></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Run payroll</h2></div>
+    <div class="card-pad">
+      <p class="muted" style="margin:0 0 12px">Creates a draft run for active employees using the current PH rule set. Attendance falls back to calendar-driven defaults (scheduled workdays + paid holidays, 8h = 1d) when not saved on the Attendance sheet, and monthly allowances are prorated by pay frequency; review, then finalize to lock.</p>
+      <form method="post" action="/payroll/runs" class="row">
+        <label class="sr-only" for="period_id">Period</label>
+        <select class="input" id="period_id" name="period_id" required>
+          {{range .PayPeriods}}<option value="{{.ID}}">{{.Code}} ({{.Frequency}})</option>{{end}}
+        </select>
+        <button class="btn primary" type="submit">Compute draft run</button>
+      </form>
+      <p class="muted small" style="margin:10px 0 0">Set per-employee days/hours worked in <a class="link" href="/attendance">Attendance</a> before computing a run. Allowance overrides are supported in the engine/store and can be added to the UI next.</p>
+    </div>
+    <table class="table">
+      <thead><tr><th>Run</th><th>Period</th><th>Status</th><th>Rule</th><th class="num">Net</th><th></th></tr></thead>
+      <tbody>
+      {{range .PayrollRuns}}
+        <tr>
+          <td class="mono">#{{.ID}}</td>
+          <td>{{.PeriodCode}}</td>
+          <td><span class="badge {{status (printf "%s" .Status)}}">{{.Status}}</span></td>
+          <td class="muted small">{{.RuleVersion}}</td>
+          <td class="num">{{money .Totals.Net}}</td>
+          <td class="right"><a class="btn tiny ghost" href="/payroll?run={{.ID}}">View</a></td>
+        </tr>
+      {{else}}
+        <tr><td colspan="6" class="empty">No payroll runs yet.</td></tr>
+      {{end}}
+      </tbody>
+    </table>
+  </section>
+</div>
+
+{{if .ActiveRun}}
+{{template "payroll_run" .}}
+{{end}}
+
+<section class="card">
+  <div class="card-head"><h2>Employees (PH payroll master)</h2></div>
+  <table class="table">
+    <thead><tr><th>Code</th><th>Name</th><th>Dept</th><th class="num">Base monthly</th><th>Frequency</th><th>TIN</th><th>SSS</th><th>PhilHealth</th><th>Pag-IBIG</th></tr></thead>
+    <tbody>
+    {{range .EmployeesPH}}
+      <tr>
+        <td class="mono">{{.Code}}</td>
+        <td class="strong">{{.Name}}</td>
+        <td>{{.Department}}</td>
+        <td class="num">{{money .BaseMonthly}}</td>
+        <td class="muted">{{.PayFrequency}}</td>
+        <td class="muted small">{{.TIN}}</td>
+        <td class="muted small">{{.SSSNumber}}</td>
+        <td class="muted small">{{.PhilHealthNo}}</td>
+        <td class="muted small">{{.PagIBIGNo}}</td>
+      </tr>
+    {{else}}
+      <tr><td colspan="9" class="empty">No employees.</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+  <p class="muted small card-pad" style="padding-top:0">Statutory computation uses versioned PH rule sets (SSS/PhilHealth/Pag-IBIG/BIR TRAIN). Finalized runs are immutable snapshots for audit.</p>
+</section>
+{{end}}
